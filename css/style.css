@@ -782,38 +782,99 @@ button {
 }
 
 /* ---------- Settings ---------- */
-.settings-list {
-  max-width: 58rem;
+.settings-sections {
+  max-width: 62rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  padding-bottom: 1.5rem;
+}
+
+.settings-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.settings-card-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.3rem;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.settings-card-icon {
+  width: 2.6rem;
+  height: 2.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.settings-card-head strong {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.settings-card-head span {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--soft);
+}
+
+.settings-card-body {
+  padding: 0.7rem 0.85rem 0.85rem;
 }
 
 .setting-row {
   width: 100%;
-  min-height: 4.7rem;
-  margin-bottom: 0.75rem;
-  padding: 0.85rem 1.25rem;
+  min-height: 4.5rem;
+  margin-bottom: 0.55rem;
+  padding: 0.75rem 1.05rem;
   display: flex;
   align-items: center;
   text-align: left;
   border: 1px solid var(--line);
-  border-radius: 0.7rem;
-  background: var(--bg-card);
+  border-radius: 0.65rem;
+  background: rgba(6, 18, 42, 0.35);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+}
+
+.setting-row:last-child { margin-bottom: 0; }
+
+.setting-row.static {
+  cursor: default;
+}
+
+.setting-row.primary-action {
+  background: linear-gradient(135deg, rgba(62, 203, 255, 0.18), rgba(62, 203, 255, 0.06));
+  border-color: rgba(62, 203, 255, 0.35);
 }
 
 .setting-icon {
-  width: 2.7rem;
-  height: 2.7rem;
-  flex: 0 0 2.7rem;
-  margin-right: 1.05rem;
+  width: 2.55rem;
+  height: 2.55rem;
+  flex: 0 0 2.55rem;
+  margin-right: 0.95rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0.55rem;
+  border-radius: 0.5rem;
   background: rgba(255, 255, 255, 0.12);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -824,14 +885,14 @@ button {
 
 .setting-copy strong {
   display: block;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 600;
 }
 
 .setting-copy span {
   display: block;
-  margin-top: 0.22rem;
-  font-size: 0.8rem;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
   color: var(--soft);
 }
 
@@ -842,6 +903,138 @@ button {
   white-space: nowrap;
   margin-left: 1rem;
 }
+
+/* Segmented control */
+.segmented {
+  display: flex;
+  gap: 0.35rem;
+  margin-left: 0.8rem;
+  flex-shrink: 0;
+}
+
+.seg-btn {
+  min-width: 5.2rem;
+  height: 2.3rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: rgba(0, 20, 50, 0.4);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--soft);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.seg-btn.active {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #fff;
+  box-shadow: 0 0 0.8rem rgba(62, 203, 255, 0.2);
+}
+
+.seg-btn:focus,
+.seg-btn:hover {
+  border-color: #fff;
+  color: #fff;
+  box-shadow: 0 0 0 0.15rem #fff;
+}
+
+/* Color swatches */
+.color-swatches {
+  display: flex;
+  gap: 0.45rem;
+  margin-left: 0.8rem;
+  flex-shrink: 0;
+}
+
+.swatch {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 0.15rem solid rgba(255, 255, 255, 0.25);
+  background: var(--sw);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  box-shadow: inset 0 0 0 0.15rem rgba(0, 0, 0, 0.2);
+}
+
+.swatch.active {
+  border-color: #fff;
+  transform: scale(1.12);
+  box-shadow: 0 0 0 0.15rem #fff, 0 0 1rem var(--sw);
+}
+
+.swatch:focus,
+.swatch:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 0.18rem #fff;
+}
+
+/* Toggle switch */
+.toggle {
+  width: 3.2rem;
+  height: 1.75rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  flex-shrink: 0;
+  margin-left: 0.8rem;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.toggle-knob {
+  position: absolute;
+  top: 0.18rem;
+  left: 0.18rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.15rem 0.4rem rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toggle.on {
+  background: var(--accent);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.toggle.on .toggle-knob {
+  transform: translateX(1.35rem);
+}
+
+/* Theme variants */
+body.theme-ocean {
+  background:
+    radial-gradient(ellipse 90% 70% at 12% 8%, rgba(20, 140, 200, 0.4), transparent 55%),
+    radial-gradient(ellipse 80% 60% at 88% 92%, rgba(20, 80, 160, 0.3), transparent 50%),
+    linear-gradient(160deg, #063a5c 0%, #042438 45%, #021820 100%);
+}
+
+body.theme-midnight {
+  background:
+    radial-gradient(ellipse 90% 70% at 12% 8%, rgba(80, 40, 160, 0.35), transparent 55%),
+    radial-gradient(ellipse 80% 60% at 88% 92%, rgba(40, 20, 80, 0.4), transparent 50%),
+    linear-gradient(160deg, #12082a 0%, #0a0518 45%, #05030e 100%);
+}
+
+body.no-animations *,
+body.no-animations *::before,
+body.no-animations *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+body.hide-featured .home-apps-title,
+body.hide-featured .home-apps {
+  display: none !important;
+}
+
+body.scale-compact .tv-screen { padding: 1.6rem 3rem 1.2rem; }
+body.scale-large .tv-screen { padding: 2.8rem 5rem 2rem; }
+
 
 /* ---------- Toast ---------- */
 .toast {
