@@ -1070,3 +1070,109 @@ body.scale-large .tv-screen { padding: 2.8rem 5rem 2rem; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Ajustes para telas 4:3 e controles de TV ---------- */
+@media (max-aspect-ratio: 4/3) {
+  .tv-screen {
+    padding: 1.5rem 2.2rem 1rem;
+  }
+
+  .launcher-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(6.5rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .launcher-tile {
+    padding: 0.8rem 1rem;
+  }
+
+  .tile-icon {
+    width: 2.8rem;
+    height: 2.8rem;
+    font-size: 1.3rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .tile-title {
+    font-size: 1.2rem;
+  }
+
+  .tile-subtitle {
+    font-size: 0.72rem;
+  }
+
+  .system-status {
+    display: none;
+  }
+
+  .nav-item {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 0 0.55rem;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .search-box {
+    width: min(22rem, 42%);
+  }
+
+  .device-card {
+    padding: 1.1rem;
+  }
+
+  .device-visual {
+    width: 10rem;
+    margin-right: 1rem;
+  }
+
+  .settings-sections {
+    max-width: none;
+  }
+}
+
+/* Evita que o foco do controle remoto fique escondido em listas */
+.launcher-tile:focus-visible,
+.app-card:focus-visible,
+.nav-item:focus-visible,
+.setting-row:focus-visible,
+.seg-btn:focus-visible,
+.swatch:focus-visible {
+  outline: 0.18rem solid #fff;
+  outline-offset: 0.12rem;
+}
+
+@media (max-height: 650px) {
+  .tv-screen {
+    padding-top: 1rem;
+    padding-bottom: 0.7rem;
+  }
+
+  .welcome-line {
+    margin-bottom: 0.65rem;
+  }
+
+  .launcher-grid {
+    gap: 0.65rem;
+  }
+
+  .home-apps-title {
+    margin-top: 0.6rem;
+  }
+
+  .home-apps {
+    height: 5rem;
+  }
+
+  .home-apps .app-card {
+    height: 4.5rem;
+  }
+
+  .bottom-nav {
+    padding-top: 0.5rem;
+  }
+}
