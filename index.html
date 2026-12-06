@@ -23,8 +23,64 @@
     <p class="splash-msg" id="splash-msg">Iniciando sistema...</p>
   </div>
 
+  <!-- Guia inicial -->
+  <div class="guide-overlay" id="guide-overlay" hidden>
+    <div class="guide-card">
+      <h2>Como navegar</h2>
+      <div class="guide-keys">
+        <div class="guide-key"><span>↑ ↓ ← →</span><p>Mover o foco</p></div>
+        <div class="guide-key"><span>OK / Enter</span><p>Abrir item</p></div>
+        <div class="guide-key"><span>Voltar</span><p>Voltar ao início</p></div>
+        <div class="guide-key"><span>Segurar OK</span><p>Favoritar app</p></div>
+      </div>
+      <button type="button" class="guide-btn" id="guide-close">Entendi · Começar</button>
+    </div>
+  </div>
+
+  <!-- Screensaver -->
+  <div class="screensaver" id="screensaver" hidden>
+    <div class="ss-clock" id="ss-clock">--:--</div>
+    <div class="ss-date" id="ss-date"></div>
+    <div class="ss-hint">Pressione qualquer tecla</div>
+  </div>
+
+  <!-- Busca global -->
+  <div class="search-overlay" id="search-overlay" hidden>
+    <div class="search-panel">
+      <label class="search-box global-search">
+        <span>⌕</span>
+        <input id="global-search" type="search" placeholder="Buscar aplicativo ou atalho..." autocomplete="off">
+      </label>
+      <div class="search-results" id="search-results"></div>
+      <p class="search-hint">Esc ou Voltar para fechar</p>
+    </div>
+  </div>
+
+  <!-- PIN infantil -->
+  <div class="pin-overlay" id="pin-overlay" hidden>
+    <div class="pin-card">
+      <h2 id="pin-title">Perfil infantil</h2>
+      <p id="pin-msg">Digite o PIN de 4 dígitos</p>
+      <div class="pin-dots" id="pin-dots"><span></span><span></span><span></span><span></span></div>
+      <div class="pin-pad" id="pin-pad">
+        <button type="button" data-digit="1">1</button>
+        <button type="button" data-digit="2">2</button>
+        <button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button>
+        <button type="button" data-digit="5">5</button>
+        <button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button>
+        <button type="button" data-digit="8">8</button>
+        <button type="button" data-digit="9">9</button>
+        <button type="button" data-digit="clear">C</button>
+        <button type="button" data-digit="0">0</button>
+        <button type="button" data-digit="ok">OK</button>
+      </div>
+      <button type="button" class="pin-cancel" id="pin-cancel">Cancelar</button>
+    </div>
+  </div>
+
   <div class="tv-screen">
-    <!-- Top bar -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark">N</div>
@@ -34,6 +90,11 @@
         </div>
       </div>
       <div class="topbar-right">
+        <button class="icon-btn" type="button" data-action="open-search" title="Buscar">⌕</button>
+        <div class="network-status" id="network-status" title="Rede">
+          <span class="net-icon" id="net-icon">◉</span>
+          <span id="net-label">Rede</span>
+        </div>
         <div class="system-status">
           <span class="status-dot" id="status-dot"></span>
           <span id="connection-label">Conectando...</span>
@@ -50,10 +111,13 @@
       <section class="page active" id="page-home">
         <div class="welcome-line">
           <span id="greeting">BOM DIA</span>
-          <h1>Bem-vindo à sua TV</h1>
+          <h1 id="home-title">Bem-vindo à sua TV</h1>
         </div>
 
-        <div class="launcher-grid">
+        <!-- Atalhos rápidos -->
+        <div class="quick-row" id="quick-row"></div>
+
+        <div class="launcher-grid" id="launcher-grid">
           <button class="launcher-tile tile-video" type="button" data-filter="video">
             <span class="tile-icon">▶</span>
             <span class="tile-title">Vídeos</span>
@@ -86,8 +150,20 @@
           </button>
         </div>
 
-        <div class="home-apps-title">Aplicativos em destaque</div>
-        <div class="home-apps" id="home-apps"></div>
+        <div class="home-section" id="section-favorites">
+          <div class="home-apps-title">Favoritos</div>
+          <div class="home-apps" id="home-favorites"></div>
+        </div>
+
+        <div class="home-section" id="section-recent">
+          <div class="home-apps-title">Recentes</div>
+          <div class="home-apps" id="home-recent"></div>
+        </div>
+
+        <div class="home-section" id="section-featured">
+          <div class="home-apps-title">Em destaque</div>
+          <div class="home-apps" id="home-apps"></div>
+        </div>
 
         <div class="home-bottom">
           <span id="apps-count">Carregando aplicativos...</span>
@@ -138,13 +214,12 @@
 
         <div class="settings-sections">
 
-          <!-- Sistema da TV Box -->
           <div class="settings-card">
             <div class="settings-card-head">
               <span class="settings-card-icon">📺</span>
               <div>
                 <strong>Sistema da TV Box</strong>
-                <span>Acessa as configurações nativas do Android</span>
+                <span>Configurações nativas do Android</span>
               </div>
             </div>
             <div class="settings-card-body">
@@ -152,20 +227,19 @@
                 <span class="setting-icon">⚙</span>
                 <span class="setting-copy">
                   <strong>Abrir configurações da TV Box</strong>
-                  <span>Wi-Fi, rede, som, imagem, armazenamento e mais</span>
+                  <span>Wi-Fi, rede, som, imagem e armazenamento</span>
                 </span>
                 <span class="setting-value">Abrir ›</span>
               </button>
             </div>
           </div>
 
-          <!-- Aparência -->
           <div class="settings-card">
             <div class="settings-card-head">
               <span class="settings-card-icon">🎨</span>
               <div>
                 <strong>Aparência</strong>
-                <span>Tema, cores e visual da interface</span>
+                <span>Tema, fundo e cores</span>
               </div>
             </div>
             <div class="settings-card-body">
@@ -179,13 +253,27 @@
                   <button type="button" data-value="cinema" class="seg-btn">Cinema</button>
                   <button type="button" data-value="ocean" class="seg-btn">Ocean</button>
                   <button type="button" data-value="midnight" class="seg-btn">Midnight</button>
+                  <button type="button" data-value="auto" class="seg-btn">Auto</button>
+                </div>
+              </div>
+              <div class="setting-row static">
+                <span class="setting-icon">▣</span>
+                <span class="setting-copy">
+                  <strong>Wallpaper</strong>
+                  <span>Fundo da tela inicial</span>
+                </span>
+                <div class="segmented" data-pref="wallpaper">
+                  <button type="button" data-value="default" class="seg-btn">Padrão</button>
+                  <button type="button" data-value="aurora" class="seg-btn">Aurora</button>
+                  <button type="button" data-value="ember" class="seg-btn">Ember</button>
+                  <button type="button" data-value="forest" class="seg-btn">Forest</button>
                 </div>
               </div>
               <div class="setting-row static">
                 <span class="setting-icon">◆</span>
                 <span class="setting-copy">
                   <strong>Cor de destaque</strong>
-                  <span>Cor do foco e acentos</span>
+                  <span>Foco e acentos</span>
                 </span>
                 <div class="color-swatches" data-pref="accent">
                   <button type="button" class="swatch" data-value="#3ecbff" style="--sw:#3ecbff" title="Ciano"></button>
@@ -198,21 +286,20 @@
             </div>
           </div>
 
-          <!-- Interface -->
           <div class="settings-card">
             <div class="settings-card-head">
               <span class="settings-card-icon">🖥</span>
               <div>
                 <strong>Interface</strong>
-                <span>Tamanho, animações e comportamento</span>
+                <span>Layout, sons e comportamento</span>
               </div>
             </div>
             <div class="settings-card-body">
               <div class="setting-row static">
                 <span class="setting-icon">⇄</span>
                 <span class="setting-copy">
-                  <strong>Escala da interface</strong>
-                  <span>Tamanho dos elementos na tela</span>
+                  <strong>Escala</strong>
+                  <span>Tamanho dos elementos</span>
                 </span>
                 <div class="segmented" data-pref="scale">
                   <button type="button" data-value="compact" class="seg-btn">Compacta</button>
@@ -220,40 +307,102 @@
                   <button type="button" data-value="large" class="seg-btn">Grande</button>
                 </div>
               </div>
+              <div class="setting-row static">
+                <span class="setting-icon">▦</span>
+                <span class="setting-copy">
+                  <strong>Modo da home</strong>
+                  <span>Layout da tela inicial</span>
+                </span>
+                <div class="segmented" data-pref="homeMode">
+                  <button type="button" data-value="full" class="seg-btn">Completo</button>
+                  <button type="button" data-value="streaming" class="seg-btn">Streaming</button>
+                </div>
+              </div>
               <button class="setting-row" type="button" data-pref-toggle="animations">
                 <span class="setting-icon">✨</span>
                 <span class="setting-copy">
                   <strong>Animações</strong>
-                  <span>Efeitos de transição e foco</span>
+                  <span>Transições e efeitos de foco</span>
                 </span>
                 <span class="toggle" id="toggle-animations"><span class="toggle-knob"></span></span>
+              </button>
+              <button class="setting-row" type="button" data-pref-toggle="focusSound">
+                <span class="setting-icon">♪</span>
+                <span class="setting-copy">
+                  <strong>Som de foco</strong>
+                  <span>Beep ao navegar com o controle</span>
+                </span>
+                <span class="toggle" id="toggle-focusSound"><span class="toggle-knob"></span></span>
               </button>
               <button class="setting-row" type="button" data-pref-toggle="showFeatured">
                 <span class="setting-icon">★</span>
                 <span class="setting-copy">
-                  <strong>Apps em destaque na home</strong>
-                  <span>Mostra a fileira de apps recomendados</span>
+                  <strong>Apps em destaque</strong>
+                  <span>Fileira de recomendados na home</span>
                 </span>
                 <span class="toggle" id="toggle-showFeatured"><span class="toggle-knob"></span></span>
+              </button>
+              <button class="setting-row" type="button" data-pref-toggle="showRecent">
+                <span class="setting-icon">⏱</span>
+                <span class="setting-copy">
+                  <strong>Apps recentes</strong>
+                  <span>Últimos apps abertos na home</span>
+                </span>
+                <span class="toggle" id="toggle-showRecent"><span class="toggle-knob"></span></span>
               </button>
               <button class="setting-row" type="button" data-pref-toggle="clock24">
                 <span class="setting-icon">🕐</span>
                 <span class="setting-copy">
                   <strong>Relógio 24 horas</strong>
-                  <span>Formato do horário no topo</span>
+                  <span>Formato do horário</span>
                 </span>
                 <span class="toggle" id="toggle-clock24"><span class="toggle-knob"></span></span>
+              </button>
+              <button class="setting-row" type="button" data-pref-toggle="screensaver">
+                <span class="setting-icon">☾</span>
+                <span class="setting-copy">
+                  <strong>Screensaver</strong>
+                  <span>Relógio grande após 3 min parado</span>
+                </span>
+                <span class="toggle" id="toggle-screensaver"><span class="toggle-knob"></span></span>
               </button>
             </div>
           </div>
 
-          <!-- Manutenção -->
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span class="settings-card-icon">👶</span>
+              <div>
+                <strong>Perfil infantil</strong>
+                <span>Restringe apps com PIN</span>
+              </div>
+            </div>
+            <div class="settings-card-body">
+              <button class="setting-row" type="button" data-pref-toggle="kidsMode">
+                <span class="setting-icon">🔒</span>
+                <span class="setting-copy">
+                  <strong>Modo infantil</strong>
+                  <span>Só permite apps de streaming/música</span>
+                </span>
+                <span class="toggle" id="toggle-kidsMode"><span class="toggle-knob"></span></span>
+              </button>
+              <button class="setting-row" type="button" data-action="set-pin">
+                <span class="setting-icon">#</span>
+                <span class="setting-copy">
+                  <strong>Definir / alterar PIN</strong>
+                  <span>PIN de 4 dígitos para sair do modo infantil</span>
+                </span>
+                <span class="setting-value">Definir ›</span>
+              </button>
+            </div>
+          </div>
+
           <div class="settings-card">
             <div class="settings-card-head">
               <span class="settings-card-icon">🔧</span>
               <div>
                 <strong>Manutenção</strong>
-                <span>Atualização e reinício da interface</span>
+                <span>Atualização e reinício</span>
               </div>
             </div>
             <div class="settings-card-body">
@@ -273,11 +422,19 @@
                 </span>
                 <span class="setting-value">Reiniciar</span>
               </button>
+              <button class="setting-row" type="button" data-action="show-guide">
+                <span class="setting-icon">?</span>
+                <span class="setting-copy">
+                  <strong>Ver guia de navegação</strong>
+                  <span>Lembrete dos botões do controle</span>
+                </span>
+                <span class="setting-value">Abrir</span>
+              </button>
               <button class="setting-row" type="button" data-action="reset-prefs">
                 <span class="setting-icon">↺</span>
                 <span class="setting-copy">
                   <strong>Restaurar padrões</strong>
-                  <span>Volta tema, escala e opções ao original</span>
+                  <span>Tema, layout e opções ao original</span>
                 </span>
                 <span class="setting-value">Restaurar</span>
               </button>
@@ -288,16 +445,19 @@
       </section>
     </main>
 
-    <!-- Bottom navigation -->
     <nav class="bottom-nav" aria-label="Atalhos">
       <button class="nav-item active" type="button" data-page="home"><span>⌂</span>Início</button>
       <button class="nav-item" type="button" data-filter="all"><span>▦</span>Meus apps</button>
-      <button class="nav-item" type="button" data-page="device"><span>▣</span>Dispositivo</button>
+      <button class="nav-item" type="button" data-action="open-search"><span>⌕</span>Buscar</button>
       <button class="nav-item" type="button" data-page="settings"><span>⚙</span>Ajustes</button>
     </nav>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
+  <div class="context-menu" id="context-menu" hidden>
+    <button type="button" data-ctx="favorite">★ Favoritar / Desfavoritar</button>
+    <button type="button" data-ctx="launch">▶ Abrir</button>
+  </div>
   <script src="js/app.js"></script>
 </body>
 </html>
