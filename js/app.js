@@ -199,66 +199,29 @@
     else if (name === 'reload') window.location.reload();
   }
 
-  /* Navegação previsível: grade fixa na home e alinhamento nas páginas internas */
+  /* Navegação direcional por posição: banner, aplicativos, categorias e barra inferior */
   function visibleFocusable() {
     return all('#page-' + state.page + ' button, #page-' + state.page + ' input, .nav-item').filter(function (e) {
       return e.offsetWidth > 0 && e.offsetHeight > 0 && !e.disabled;
     });
   }
   function moveFocus(dir) {
-    var items = visibleFocusable(), cur = document.activeElement, best = null, bs = Infinity;
+    var items = visibleFocusable(), cur = document.activeElement, best = null, bestScore = Infinity;
     if (!cur || items.indexOf(cur) < 0) { focusFirst(); return; }
-
-    var tiles = all('#page-home .launcher-tile').filter(function (e) { return e.offsetWidth > 0; });
-    var nav = all('.nav-item').filter(function (e) { return e.offsetWidth > 0; });
-    var tileIndex = tiles.indexOf(cur), navIndex = nav.indexOf(cur);
-    var homeApps = all('#home-apps .app-card').filter(function (e) { return e.offsetWidth > 0; });
-    var homeAppIndex = homeApps.indexOf(cur);
-
-    if (state.page === 'home' && tileIndex > -1) {
-      var col = tileIndex % 3, row = Math.floor(tileIndex / 3), next = -1;
-      if (dir === 'left' && col > 0) next = tileIndex - 1;
-      if (dir === 'right' && col < 2 && tileIndex + 1 < tiles.length) next = tileIndex + 1;
-      if (dir === 'up' && row > 0) next = tileIndex - 3;
-      if (dir === 'down' && row < 1 && tileIndex + 3 < tiles.length) next = tileIndex + 3;
-      if (next > -1 && tiles[next]) { tiles[next].focus(); return; }
-      if (dir === 'down' && row === 1) {
-        if (homeApps.length) homeApps[0].focus();
-        else if (nav.length) nav[0].focus();
-      }
-      return;
-    }
-    if (state.page === 'home' && homeAppIndex > -1) {
-      if (dir === 'left' && homeAppIndex > 0) homeApps[homeAppIndex - 1].focus();
-      else if (dir === 'right' && homeAppIndex < homeApps.length - 1) homeApps[homeAppIndex + 1].focus();
-      else if (dir === 'up') tiles[3 + Math.min(homeAppIndex, 2)].focus();
-      else if (dir === 'down' && nav.length) nav[0].focus();
-      return;
-    }
-    if (navIndex > -1) {
-      if (dir === 'left' && navIndex > 0) nav[navIndex - 1].focus();
-      else if (dir === 'right' && navIndex < nav.length - 1) nav[navIndex + 1].focus();
-      else if (dir === 'up') {
-        var first = document.querySelector('#page-' + state.page + ' button, #page-' + state.page + ' input');
-        if (first) first.focus();
-      }
-      return;
-    }
-
     var a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
     items.forEach(function (it) {
-      if (it === cur || it.className.indexOf('nav-item') > -1) return;
+      if (it === cur) return;
       var b = it.getBoundingClientRect(), dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
       var horizontal = dir === 'left' || dir === 'right';
       var forward = horizontal ? (dir === 'left' ? -dx : dx) : (dir === 'up' ? -dy : dy);
+      if (forward < 6) return;
       var cross = horizontal ? Math.abs(dy) : Math.abs(dx);
-      if (forward < 5) return;
-      var tolerance = Math.max(42, Math.min(a.width, a.height) * 0.65);
-      var score = forward + cross * 2.4 + (cross > tolerance ? cross * 3 : 0);
-      if (score < bs) { bs = score; best = it; }
+      var sameLane = cross < Math.max(38, (horizontal ? a.height : a.width) * .7);
+      var score = forward + cross * (sameLane ? 1.25 : 3.2) + (sameLane ? 0 : 180);
+      if (it.className && String(it.className).indexOf('nav-item') > -1 && dir === 'down') score += 80;
+      if (score < bestScore) { bestScore = score; best = it; }
     });
     if (best) best.focus();
-    else if (dir === 'down' && nav.length) nav[0].focus();
   }
 
   /* O mouse/ponteiro também controla o foco, sem interferir no D-pad */
