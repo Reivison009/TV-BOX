@@ -217,60 +217,59 @@
 
   function moveFocus(direction) {
     var active = document.activeElement;
-    var navItems = queryAll('.nav-item');
+    var isTile = active && active.classList && active.classList.contains('launcher-tile');
     var isNav = active && active.classList && active.classList.contains('nav-item');
 
-    if (isNav && direction === 'right') {
-      var pageItems = visibleFocusable();
-      if (pageItems.length) pageItems[0].focus();
-      else {
-        var page = byId('page-' + state.page);
-        if (page) page.setAttribute('tabindex', '-1');
-        if (page) page.focus();
+    // Menu principal: navegação fixa em 3 colunas por 2 linhas.
+    if (isTile) {
+      var tiles = queryAll('.launcher-tile');
+      var tileIndex = tiles.indexOf(active);
+      var col = tileIndex % 3;
+      var row = Math.floor(tileIndex / 3);
+      var nextIndex = tileIndex;
+      if (direction === 'left' && col > 0) nextIndex--;
+      else if (direction === 'right' && col < 2) nextIndex++;
+      else if (direction === 'up' && row > 0) nextIndex -= 3;
+      else if (direction === 'down' && row < 1) nextIndex += 3;
+      if (nextIndex !== tileIndex && tiles[nextIndex]) tiles[nextIndex].focus();
+      return;
+    }
+
+    // Barra inferior: esquerda/direita percorrem os atalhos.
+    if (isNav) {
+      var navItems = queryAll('.nav-item');
+      var navIndex = navItems.indexOf(active);
+      if (direction === 'left' && navIndex > 0) navItems[navIndex - 1].focus();
+      else if (direction === 'right' && navIndex < navItems.length - 1) navItems[navIndex + 1].focus();
+      else if (direction === 'up' && state.page === 'home') {
+        var firstTile = document.querySelector('.launcher-tile');
+        if (firstTile) firstTile.focus();
       }
       return;
     }
 
-    if (!isNav && direction === 'left') {
-      var currentNav = document.querySelector('.nav-item[data-page="' + state.page + '"]');
-      if (currentNav) currentNav.focus();
-      return;
-    }
-
-    if (isNav) {
-      var index = navItems.indexOf(active);
-      var next = direction === 'up' ? index - 1 : index + 1;
-      if (next >= 0 && next < navItems.length) navItems[next].focus();
-      return;
-    }
-
+    // Nas outras páginas, escolhe o item mais alinhado com a direção pressionada.
     var candidates = visibleFocusable().filter(function (item) { return item !== active; });
-    if (!active || !active.getBoundingClientRect) {
-      if (candidates.length) candidates[0].focus();
-      return;
-    }
+    if (!candidates.length) return;
+    if (!active || !active.getBoundingClientRect) { candidates[0].focus(); return; }
 
     var a = active.getBoundingClientRect();
     var ax = a.left + a.width / 2;
     var ay = a.top + a.height / 2;
     var best = null;
     var bestScore = Infinity;
-
     candidates.forEach(function (item) {
       var r = item.getBoundingClientRect();
-      var x = r.left + r.width / 2;
-      var y = r.top + r.height / 2;
-      var dx = x - ax;
-      var dy = y - ay;
-      var primary = direction === 'left' ? -dx :
+      var dx = (r.left + r.width / 2) - ax;
+      var dy = (r.top + r.height / 2) - ay;
+      var forward = direction === 'left' ? -dx :
         direction === 'right' ? dx :
         direction === 'up' ? -dy : dy;
-      if (primary <= 2) return;
-      var secondary = direction === 'left' || direction === 'right' ? Math.abs(dy) : Math.abs(dx);
-      var score = primary + secondary * 2.2;
+      var cross = direction === 'left' || direction === 'right' ? Math.abs(dy) : Math.abs(dx);
+      if (forward <= 1) return;
+      var score = forward + cross * 2.8 + (cross > forward ? 1000 : 0);
       if (score < bestScore) { bestScore = score; best = item; }
     });
-
     if (best) best.focus();
   }
 
@@ -289,27 +288,30 @@
   addEvent(byId('app-search'), 'input', renderApps);
 
   addEvent(document, 'keydown', function (event) {
-    var key = event.key || event.keyCode;
+    var code = event.keyCode || event.which || 0;
+    var key = event.key || '';
     var direction = null;
 
-    if (key === 'ArrowLeft' || key === 37) direction = 'left';
-    else if (key === 'ArrowRight' || key === 39) direction = 'right';
-    else if (key === 'ArrowUp' || key === 38) direction = 'up';
-    else if (key === 'ArrowDown' || key === 40) direction = 'down';
+    // WebView pode entregar ArrowRight ou os códigos nativos DPAD do Android.
+    if (key === 'ArrowLeft' || code === 21 || code === 37) direction = 'left';
+    else if (key === 'ArrowRight' || code === 22 || code === 39) direction = 'right';
+    else if (key === 'ArrowUp' || code === 19 || code === 38) direction = 'up';
+    else if (key === 'ArrowDown' || code === 20 || code === 40) direction = 'down';
 
     if (direction) {
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       event.preventDefault();
+      event.stopPropagation();
       moveFocus(direction);
       return;
     }
 
-    if (key === 'Escape' || key === 'Backspace' || key === 27 || key === 4) {
+    if (key === 'Escape' || key === 'Backspace' || code === 4 || code === 27) {
       if (state.page !== 'home') {
         event.preventDefault();
-        goPage('home');
-        var homeNav = document.querySelector('.nav-item[data-page="home"]');
-        if (homeNav) homeNav.focus();
+        goPage('home', false);
+        var firstTile = document.querySelector('.launcher-tile');
+        if (firstTile) firstTile.focus();
       }
     }
   });
