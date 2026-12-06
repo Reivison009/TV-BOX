@@ -1,119 +1,372 @@
-(function(){
+(function () {
   'use strict';
-  const $ = (selector, root=document) => root.querySelector(selector);
-  const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
-  const state = {apps:[],page:'home',version:'1.0.0',toastTimer:null};
-  const labels = {home:['SEU ESPAÇO DIGITAL','Início'],apps:['BIBLIOTECA','Aplicativos'],device:['INFORMAÇÕES DO SISTEMA','Dispositivo'],settings:['PERSONALIZAÇÃO','Configurações']};
 
-  function showToast(message){
-    const toast=$('#toast'); if(!toast)return;
-    toast.textContent=message;toast.classList.add('show');
-    clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>toast.classList.remove('show'),2400);
+  function byId(id) {
+    return document.getElementById(id);
   }
-  function goPage(page){
-    if(!labels[page])return;
-    state.page=page;
-    $$('.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+page));
-    $$('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
-    $('#page-eyebrow').textContent=labels[page][0];$('#page-title').textContent=labels[page][1];
-    const target=$('.nav-item[data-page="'+page+'"]');if(target)target.focus({preventScroll:true});
+
+  function queryAll(selector, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(selector));
   }
-  function iconMarkup(app){
-    if(app.icon && typeof app.icon==='string' && app.icon.startsWith('data:image')){
-      return '<img class="app-icon" alt="" src="'+app.icon.replace(/"/g,'')+'">';
+
+  function addEvent(element, type, handler) {
+    if (element && element.addEventListener) {
+      element.addEventListener(type, handler, false);
     }
-    const letter=(app.name||app.label||'?').trim().charAt(0).toUpperCase();
-    return '<div class="app-icon-fallback" aria-hidden="true">'+escapeHtml(letter)+'</div>';
   }
-  function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function appCard(app){
-    const name=escapeHtml(app.name||app.label||'Aplicativo');
-    const pkg=escapeHtml(app.packageName||app.package||'');
-    const activity=escapeHtml(app.activityName||'');
-    return '<button class="app-card" type="button" data-package="'+pkg+'" data-activity="'+activity+'" aria-label="Abrir '+name+'">'+iconMarkup(app)+'<span class="app-name">'+name+'</span></button>';
+
+  function closestElement(element, selector) {
+    while (element && element !== document) {
+      if (element.matches && element.matches(selector)) return element;
+      element = element.parentNode;
+    }
+    return null;
   }
-  function renderApps(){
-    const query=($('#app-search')?.value||'').trim().toLocaleLowerCase('pt-BR');
-    const filtered=state.apps.filter(a=>(a.name||a.label||'').toLocaleLowerCase('pt-BR').includes(query));
-    const all=$('#all-apps'),home=$('#home-apps');
-    if(all)all.innerHTML=filtered.length?filtered.map(appCard).join(''):'<div class="empty-state">Nenhum aplicativo encontrado.</div>';
-    if(home){const featured=state.apps.slice(0,4);home.innerHTML=featured.length?featured.map(appCard).join(''):'<div class="empty-state">Nenhum aplicativo foi encontrado na TV.</div>';}
+
+  var state = {
+    apps: [],
+    page: 'home',
+    version: '1.0.0',
+    toastTimer: null
+  };
+
+  var labels = {
+    home: ['SEU ESPAÇO DIGITAL', 'Início'],
+    apps: ['BIBLIOTECA', 'Aplicativos'],
+    device: ['INFORMAÇÕES DO SISTEMA', 'Dispositivo'],
+    settings: ['PERSONALIZAÇÃO', 'Configurações']
+  };
+
+  function escapeHtml(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/[&<>"']/g, function (character) {
+        return {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[character];
+      });
   }
-  function parseBridgeResult(value){
-    if(typeof value==='string'){try{return JSON.parse(value);}catch(_){return [];}}
+
+  function showToast(message) {
+    var toast = byId('toast');
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.classList.add('show');
+
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function () {
+      toast.classList.remove('show');
+    }, 2600);
+  }
+
+  function goPage(page) {
+    if (!labels[page]) return;
+
+    state.page = page;
+
+    queryAll('.page').forEach(function (element) {
+      element.classList.toggle('active', element.id === 'page-' + page);
+    });
+
+    queryAll('.nav-item').forEach(function (element) {
+      element.classList.toggle('active', element.getAttribute('data-page') === page);
+    });
+
+    var eyebrow = byId('page-eyebrow');
+    var title = byId('page-title');
+
+    if (eyebrow) eyebrow.textContent = labels[page][0];
+    if (title) title.textContent = labels[page][1];
+
+    var nav = document.querySelector('.nav-item[data-page="' + page + '"]');
+    if (nav) {
+      try { nav.focus(); } catch (error) {}
+    }
+  }
+
+  function parseBridgeResult(value) {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch (error) {
+        return null;
+      }
+    }
     return value;
   }
-  function loadApps(){
-    const label=$('#connection-label');
-    try{
-      if(!window.Android || typeof Android.getApps!=='function'){
-        state.apps=[];renderApps();if(label)label.textContent='Aguardando conexão com a TV';
-        const msg=$('#all-apps');if(msg)msg.innerHTML='<div class="empty-state">A lista de aplicativos aparece aqui quando esta interface estiver aberta dentro do NOVA TV na sua TV Box.</div>';
-        const hm=$('#home-apps');if(hm)hm.innerHTML='<div class="empty-state">Conecte esta interface ao aplicativo NOVA TV para carregar seus apps.</div>';
-        return;
+
+  function iconMarkup(app) {
+    if (app.icon && typeof app.icon === 'string' &&
+        app.icon.indexOf('data:image') === 0) {
+      return '<img class="app-icon" alt="" src="' +
+        escapeHtml(app.icon) + '">';
+    }
+
+    var name = app.name || app.label || '?';
+    var letter = String(name).trim().charAt(0).toUpperCase();
+
+    return '<div class="app-icon-fallback" aria-hidden="true">' +
+      escapeHtml(letter || '?') + '</div>';
+  }
+
+  function appCard(app) {
+    var name = escapeHtml(app.name || app.label || 'Aplicativo');
+    var packageName = escapeHtml(app.packageName || app.package || '');
+    var activityName = escapeHtml(app.activityName || app.activity || '');
+
+    return '<button class="app-card" type="button" data-package="' +
+      packageName + '" data-activity="' + activityName +
+      '" aria-label="Abrir ' + name + '">' +
+      iconMarkup(app) + '<span class="app-name">' + name + '</span></button>';
+  }
+
+  function renderApps() {
+    var search = byId('app-search');
+    var query = search ? search.value.trim().toLocaleLowerCase('pt-BR') : '';
+
+    var filtered = state.apps.filter(function (app) {
+      return String(app.name || app.label || '')
+        .toLocaleLowerCase('pt-BR').indexOf(query) !== -1;
+    });
+
+    var all = byId('all-apps');
+    var home = byId('home-apps');
+
+    if (all) {
+      all.innerHTML = filtered.length
+        ? filtered.map(appCard).join('')
+        : '<div class="empty-state">Nenhum aplicativo encontrado.</div>';
+    }
+
+    if (home) {
+      var featured = state.apps.slice(0, 4);
+      home.innerHTML = featured.length
+        ? featured.map(appCard).join('')
+        : '<div class="empty-state">Nenhum aplicativo foi encontrado na TV.</div>';
+    }
+  }
+
+  function loadApps() {
+    var label = byId('connection-label');
+
+    if (!window.Android || typeof window.Android.getApps !== 'function') {
+      state.apps = [];
+      renderApps();
+
+      if (label) label.textContent = 'Interface aberta no navegador';
+
+      var all = byId('all-apps');
+      var home = byId('home-apps');
+
+      if (all) {
+        all.innerHTML = '<div class="empty-state">' +
+          'Para listar os aplicativos, abra esta interface pelo aplicativo NOVA TV instalado na TV Box.' +
+          '</div>';
       }
-      const result=parseBridgeResult(Android.getApps());
-      state.apps=Array.isArray(result)?result:[];
-      state.apps.sort((a,b)=>(a.name||'').localeCompare(b.name||'','pt-BR'));
-      renderApps();if(label)label.textContent='TV conectada';
-    }catch(error){console.error('NOVA getApps:',error);if(label)label.textContent='Falha ao ler aplicativos';showToast('Não foi possível carregar os aplicativos.');}
+
+      if (home) {
+        home.innerHTML = '<div class="empty-state">' +
+          'A lista de aplicativos será carregada pelo NOVA TV.' +
+          '</div>';
+      }
+      return;
+    }
+
+    try {
+      var result = parseBridgeResult(window.Android.getApps());
+
+      if (!result || Object.prototype.toString.call(result) !== '[object Array]') {
+        throw new Error('Resposta inválida da ponte Android');
+      }
+
+      state.apps = result;
+
+      state.apps.sort(function (a, b) {
+        return String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR');
+      });
+
+      renderApps();
+
+      if (label) label.textContent = 'TV conectada · ' + state.apps.length + ' apps';
+    } catch (error) {
+      if (label) label.textContent = 'Falha ao consultar aplicativos';
+
+      var allApps = byId('all-apps');
+      if (allApps) {
+        allApps.innerHTML = '<div class="empty-state">' +
+          'Não foi possível ler os aplicativos. Feche e abra o NOVA TV novamente.' +
+          '</div>';
+      }
+
+      if (window.console) console.log('NOVA getApps:', error);
+    }
   }
-  function launchApp(button){
-    const pkg=button.dataset.package,activity=button.dataset.activity;
-    if(!pkg){showToast('Este aplicativo não possui um pacote válido.');return;}
-    try{
-      if(window.Android && typeof Android.launchApp==='function'){
-        const result=Android.launchApp(pkg,activity||'');
-        if(result===false)showToast('Não foi possível abrir o aplicativo.');
-      }else showToast('Abra esta interface pela TV Box para iniciar aplicativos.');
-    }catch(error){console.error('NOVA launchApp:',error);showToast('Erro ao abrir aplicativo.');}
+
+  function launchApp(button) {
+    var packageName = button.getAttribute('data-package');
+    var activityName = button.getAttribute('data-activity');
+
+    if (!packageName) {
+      showToast('Pacote do aplicativo não encontrado.');
+      return;
+    }
+
+    try {
+      if (window.Android && typeof window.Android.launchApp === 'function') {
+        var result = window.Android.launchApp(packageName, activityName || '');
+        if (result === false) showToast('Não foi possível abrir o aplicativo.');
+      } else {
+        showToast('Abra pelo aplicativo NOVA TV da sua TV Box.');
+      }
+    } catch (error) {
+      showToast('Erro ao iniciar o aplicativo.');
+      if (window.console) console.log('NOVA launchApp:', error);
+    }
   }
-  function loadDevice(){
-    const target=$('#device-details');
-    const fallback=[['Modelo','Não disponível'],['Android','Não disponível'],['Fabricante','Não disponível'],['Resolução','Não disponível']];
-    let info={};
-    try{if(window.Android&&typeof Android.getDeviceInfo==='function')info=parseBridgeResult(Android.getDeviceInfo())||{};}catch(e){console.warn(e);}
-    const values=[
-      ['Modelo',info.model||info.device||'Não identificado'],
-      ['Android',info.androidVersion||info.version||'Não identificado'],
-      ['Fabricante',info.manufacturer||'Não identificado'],
-      ['Resolução',info.resolution||'Não identificada']
+
+  function loadDevice() {
+    var target = byId('device-details');
+    if (!target) return;
+
+    var info = {};
+
+    try {
+      if (window.Android && typeof window.Android.getDeviceInfo === 'function') {
+        info = parseBridgeResult(window.Android.getDeviceInfo()) || {};
+      }
+    } catch (error) {
+      if (window.console) console.log('NOVA getDeviceInfo:', error);
+    }
+
+    var values = [
+      ['Modelo', info.model || info.device || 'Não identificado'],
+      ['Android', info.android || info.androidVersion || info.version || 'Não identificado'],
+      ['Fabricante', info.manufacturer || 'Não identificado'],
+      ['Resolução', info.resolution || 'Não identificada']
     ];
-    target.innerHTML=values.map(([k,v])=>'<div class="detail-item"><span>'+k+'</span><strong>'+escapeHtml(v)+'</strong></div>').join('');
+
+    target.innerHTML = values.map(function (item) {
+      return '<div class="detail-item"><span>' + escapeHtml(item[0]) +
+        '</span><strong>' + escapeHtml(item[1]) + '</strong></div>';
+    }).join('');
   }
-  function updateClock(){
-    const now=new Date();
-    $('#clock').textContent=now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    $('#date').textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
-  }
-  function focusFirst(){
-    const page=$('#page-'+state.page);
-    const first=page?.querySelector('button:not([disabled]),input');
-    if(first)first.focus();
-  }
-  document.addEventListener('click',event=>{
-    const nav=event.target.closest('[data-page]');
-    if(nav){goPage(nav.dataset.page);return;}
-    const go=event.target.closest('[data-go]');
-    if(go){goPage(go.dataset.go);return;}
-    const card=event.target.closest('.app-card');
-    if(card)launchApp(card);
-  });
-  $('#app-search').addEventListener('input',renderApps);
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'||event.key==='Backspace'&&document.activeElement.tagName!=='INPUT'){
-      if(state.page!=='home'){event.preventDefault();goPage('home');focusFirst();}return;
+
+  function updateClock() {
+    var now = new Date();
+    var clock = byId('clock');
+    var date = byId('date');
+
+    if (clock) {
+      clock.textContent = now.toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
     }
-    if(event.key==='Enter'||event.key===' '){
-      const focused=document.activeElement;
-      if(focused&&focused.matches('button')){event.preventDefault();focused.click();}
+
+    if (date) {
+      date.textContent = now.toLocaleDateString('pt-BR', {
+        weekday: 'long',
+        day: '2-digit',
+        month: 'long'
+      });
+    }
+  }
+
+  function loadVersion() {
+    var request = new XMLHttpRequest();
+    request.open('GET', 'version.json?update=' + new Date().getTime(), true);
+
+    request.onreadystatechange = function () {
+      if (request.readyState !== 4) return;
+
+      var versionLabel = byId('version-label');
+      var footerVersion = byId('footer-version');
+
+      if (request.status >= 200 && request.status < 300) {
+        try {
+          var data = JSON.parse(request.responseText);
+          if (data && data.version) state.version = String(data.version);
+        } catch (error) {}
+      }
+
+      if (versionLabel) versionLabel.textContent = 'Versão ' + state.version;
+      if (footerVersion) footerVersion.textContent = 'v' + state.version;
+    };
+
+    request.onerror = function () {
+      var versionLabel = byId('version-label');
+      if (versionLabel) versionLabel.textContent = 'Versão ' + state.version;
+    };
+
+    request.send();
+  }
+
+  function focusFirst() {
+    var page = byId('page-' + state.page);
+    if (!page) return;
+
+    var first = page.querySelector('button:not([disabled]), input');
+    if (first) first.focus();
+  }
+
+  addEvent(document, 'click', function (event) {
+    var target = event.target;
+    var nav = closestElement(target, '[data-page]');
+
+    if (nav) {
+      goPage(nav.getAttribute('data-page'));
+      return;
+    }
+
+    var go = closestElement(target, '[data-go]');
+    if (go) {
+      goPage(go.getAttribute('data-go'));
+      return;
+    }
+
+    var card = closestElement(target, '.app-card');
+    if (card) launchApp(card);
+  });
+
+  addEvent(byId('app-search'), 'input', renderApps);
+
+  addEvent(document, 'keydown', function (event) {
+    var key = event.key || event.keyCode;
+
+    if (key === 'Escape' || key === 'Backspace' || key === 27 || key === 4) {
+      if (state.page !== 'home') {
+        event.preventDefault();
+        goPage('home');
+        focusFirst();
+      }
+      return;
+    }
+
+    if (key === 'Enter' || key === 13 || key === ' ') {
+      var focused = document.activeElement;
+      if (focused && focused.tagName === 'BUTTON') {
+        event.preventDefault();
+        focused.click();
+      }
     }
   });
-  const versionLabel=$('#version-label'),footerVersion=$('#footer-version');
-  fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
-    if(data&&data.version){state.version=String(data.version);versionLabel.textContent='Versão '+state.version;footerVersion.textContent='v'+state.version;}
-  }).catch(()=>{versionLabel.textContent='Versão '+state.version;});
-  updateClock();setInterval(updateClock,15000);
-  loadApps();loadDevice();
-  window.NOVA={refresh:()=>{loadApps();loadDevice();},navigate:goPage};
-})();
+
+  updateClock();
+  setInterval(updateClock, 15000);
+  loadVersion();
+
+  window.NOVA = {
+    refresh: function () {
+      loadApps();
+      loadDevice();
+    },
+    navigate: goPage
+  };
+
+  loadApps();
+  loadDevice();
+}());
