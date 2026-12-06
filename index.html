@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#061c3d">
+<meta name="theme-color" content="#07111f">
 <title>NOVA TV</title>
 <style>html,body{margin:0;background:#061c3d}</style>
 <link rel="stylesheet" href="css/style.css">
@@ -28,20 +28,41 @@
   </header>
 
   <main class="main-content">
-    <section class="page active" id="page-home">
-      <div class="welcome-line"><span id="greeting">SEJA BEM-VINDO</span><h1>O que vamos assistir hoje?</h1></div>
-      <div class="launcher-grid">
-        <button class="launcher-tile tile-video" type="button" data-filter="video"><span class="tile-icon">▶</span><span class="tile-title">Vídeos</span><span class="tile-subtitle">Streaming e TV</span></button>
-        <button class="launcher-tile tile-recommended" type="button" data-filter="recommended"><span class="tile-icon">✦</span><span class="tile-title">Recomendados</span><span class="tile-subtitle">Apps em destaque</span></button>
-        <button class="launcher-tile tile-settings" type="button" data-page="settings"><span class="tile-icon">⚙</span><span class="tile-title">Configurações</span><span class="tile-subtitle">Ajustes da TV Box</span></button>
-        <button class="launcher-tile tile-apps" type="button" data-filter="all"><span class="tile-icon">▦</span><span class="tile-title">Meus Apps</span><span class="tile-subtitle" id="apps-count">Todos os aplicativos</span></button>
-        <button class="launcher-tile tile-music" type="button" data-filter="music"><span class="tile-icon">♫</span><span class="tile-title">Música</span><span class="tile-subtitle">Áudio e podcasts</span></button>
-        <button class="launcher-tile tile-local" type="button" data-page="device"><span class="tile-icon">▣</span><span class="tile-title">Dispositivo</span><span class="tile-subtitle">Informações da TV Box</span></button>
-      </div>
-      <div class="home-apps-title">Seus aplicativos</div>
-      <div class="home-apps" id="home-apps"></div>
-      <div class="home-bottom"><span>Use as setas do controle para navegar · OK para abrir · Voltar para o início</span><span id="footer-version">NOVA TV</span></div>
-    </section>
+    <section class="page active home-page" id="page-home">
+      <section class="hero-panel">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span class="kicker-line"></span><span id="greeting">BEM-VINDO DE VOLTA</span></div>
+          <h1>Sua próxima<br><span>experiência</span><br>começa aqui.</h1>
+          <p>Filmes, séries, música e todos os seus aplicativos em um só lugar.</p>
+          <div class="hero-actions">
+            <button class="hero-button primary-button" type="button" data-filter="all"><span class="button-symbol">▦</span> Explorar aplicativos <span class="button-arrow">›</span></button>
+            <button class="hero-button secondary-button" type="button" data-page="settings"><span class="button-symbol">⚙</span> Configurações</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-glow"></div><div class="art-orbit art-orbit-a"></div><div class="art-orbit art-orbit-b"></div>
+          <div class="art-core"><div class="art-core-inner">N</div></div>
+          <div class="art-chip chip-top"><span class="chip-dot"></span> NOVA EXPERIENCE</div>
+          <div class="art-chip chip-bottom"><span>✦</span> Entretenimento sem limites</div>
+        </div>
+        <div class="hero-index"><span>01</span><i></i><span>HOME</span></div>
+      </section>
+      <section class="apps-section">
+        <div class="section-heading">
+          <div><span class="section-eyebrow">ACESSO RÁPIDO</span><h2>Seus aplicativos</h2></div>
+          <div class="section-meta"><span id="apps-count">Carregando aplicativos</span><span class="meta-divider"></span><span>SEUS APPS</span></div>
+        </div>
+        <div class="home-apps" id="home-apps"><div class="loading-apps">Preparando seus aplicativos...</div></div>
+      </section>
+      <section class="category-section">
+        <div class="section-heading compact-heading"><div><span class="section-eyebrow">DESCUBRA</span><h2>Explore por categoria</h2></div></div>
+        <div class="category-list">
+          <button class="category-chip" type="button" data-filter="video"><span class="category-icon video-icon">▶</span><span><strong>Vídeos</strong><small>Filmes e streaming</small></span><b>›</b></button>
+          <button class="category-chip" type="button" data-filter="music"><span class="category-icon music-icon">♫</span><span><strong>Música</strong><small>Áudio e podcasts</small></span><b>›</b></button>
+          <button class="category-chip" type="button" data-filter="recommended"><span class="category-icon star-icon">✦</span><span><strong>Em destaque</strong><small>Apps recomendados</small></span><b>›</b></button>
+        </div>
+      </section>
+      <footer class="home-footer"><span><i class="footer-pulse"></i> Sua central de entretenimento</span><span id="footer-version">NOVA TV</span><span>Use as setas para navegar · OK para abrir</span></footer>
 
     <section class="page inner-page" id="page-apps">
       <div class="page-heading"><div><span class="eyebrow" id="apps-eyebrow">BIBLIOTECA</span><h1 id="apps-title">Meus aplicativos</h1></div>
