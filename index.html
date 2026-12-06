@@ -135,31 +135,155 @@
             <h1>Configurações</h1>
           </div>
         </div>
-        <div class="settings-list">
-          <button class="setting-row" type="button" data-action="android-settings">
-            <span class="setting-icon">⚙</span>
-            <span class="setting-copy">
-              <strong>Configurações do Android</strong>
-              <span>Wi-Fi, rede, som, imagem e armazenamento</span>
-            </span>
-            <span class="setting-value">Abrir ›</span>
-          </button>
-          <button class="setting-row" type="button" data-action="refresh">
-            <span class="setting-icon">↻</span>
-            <span class="setting-copy">
-              <strong>Atualizar aplicativos</strong>
-              <span>Recarrega a lista de apps instalados</span>
-            </span>
-            <span class="setting-value">Atualizar</span>
-          </button>
-          <button class="setting-row" type="button" data-action="reload">
-            <span class="setting-icon">⟳</span>
-            <span class="setting-copy">
-              <strong>Reiniciar interface</strong>
-              <span id="version-label">Consultando versão...</span>
-            </span>
-            <span class="setting-value">Reiniciar</span>
-          </button>
+
+        <div class="settings-sections">
+
+          <!-- Sistema da TV Box -->
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span class="settings-card-icon">📺</span>
+              <div>
+                <strong>Sistema da TV Box</strong>
+                <span>Acessa as configurações nativas do Android</span>
+              </div>
+            </div>
+            <div class="settings-card-body">
+              <button class="setting-row primary-action" type="button" data-action="android-settings">
+                <span class="setting-icon">⚙</span>
+                <span class="setting-copy">
+                  <strong>Abrir configurações da TV Box</strong>
+                  <span>Wi-Fi, rede, som, imagem, armazenamento e mais</span>
+                </span>
+                <span class="setting-value">Abrir ›</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Aparência -->
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span class="settings-card-icon">🎨</span>
+              <div>
+                <strong>Aparência</strong>
+                <span>Tema, cores e visual da interface</span>
+              </div>
+            </div>
+            <div class="settings-card-body">
+              <div class="setting-row static">
+                <span class="setting-icon">◐</span>
+                <span class="setting-copy">
+                  <strong>Tema</strong>
+                  <span>Estilo visual principal</span>
+                </span>
+                <div class="segmented" data-pref="theme">
+                  <button type="button" data-value="cinema" class="seg-btn">Cinema</button>
+                  <button type="button" data-value="ocean" class="seg-btn">Ocean</button>
+                  <button type="button" data-value="midnight" class="seg-btn">Midnight</button>
+                </div>
+              </div>
+              <div class="setting-row static">
+                <span class="setting-icon">◆</span>
+                <span class="setting-copy">
+                  <strong>Cor de destaque</strong>
+                  <span>Cor do foco e acentos</span>
+                </span>
+                <div class="color-swatches" data-pref="accent">
+                  <button type="button" class="swatch" data-value="#3ecbff" style="--sw:#3ecbff" title="Ciano"></button>
+                  <button type="button" class="swatch" data-value="#5ef0b0" style="--sw:#5ef0b0" title="Verde"></button>
+                  <button type="button" class="swatch" data-value="#a78bfa" style="--sw:#a78bfa" title="Roxo"></button>
+                  <button type="button" class="swatch" data-value="#fbbf24" style="--sw:#fbbf24" title="Âmbar"></button>
+                  <button type="button" class="swatch" data-value="#fb7185" style="--sw:#fb7185" title="Rosa"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interface -->
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span class="settings-card-icon">🖥</span>
+              <div>
+                <strong>Interface</strong>
+                <span>Tamanho, animações e comportamento</span>
+              </div>
+            </div>
+            <div class="settings-card-body">
+              <div class="setting-row static">
+                <span class="setting-icon">⇄</span>
+                <span class="setting-copy">
+                  <strong>Escala da interface</strong>
+                  <span>Tamanho dos elementos na tela</span>
+                </span>
+                <div class="segmented" data-pref="scale">
+                  <button type="button" data-value="compact" class="seg-btn">Compacta</button>
+                  <button type="button" data-value="normal" class="seg-btn">Normal</button>
+                  <button type="button" data-value="large" class="seg-btn">Grande</button>
+                </div>
+              </div>
+              <button class="setting-row" type="button" data-pref-toggle="animations">
+                <span class="setting-icon">✨</span>
+                <span class="setting-copy">
+                  <strong>Animações</strong>
+                  <span>Efeitos de transição e foco</span>
+                </span>
+                <span class="toggle" id="toggle-animations"><span class="toggle-knob"></span></span>
+              </button>
+              <button class="setting-row" type="button" data-pref-toggle="showFeatured">
+                <span class="setting-icon">★</span>
+                <span class="setting-copy">
+                  <strong>Apps em destaque na home</strong>
+                  <span>Mostra a fileira de apps recomendados</span>
+                </span>
+                <span class="toggle" id="toggle-showFeatured"><span class="toggle-knob"></span></span>
+              </button>
+              <button class="setting-row" type="button" data-pref-toggle="clock24">
+                <span class="setting-icon">🕐</span>
+                <span class="setting-copy">
+                  <strong>Relógio 24 horas</strong>
+                  <span>Formato do horário no topo</span>
+                </span>
+                <span class="toggle" id="toggle-clock24"><span class="toggle-knob"></span></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Manutenção -->
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span class="settings-card-icon">🔧</span>
+              <div>
+                <strong>Manutenção</strong>
+                <span>Atualização e reinício da interface</span>
+              </div>
+            </div>
+            <div class="settings-card-body">
+              <button class="setting-row" type="button" data-action="refresh">
+                <span class="setting-icon">↻</span>
+                <span class="setting-copy">
+                  <strong>Atualizar aplicativos</strong>
+                  <span>Recarrega a lista de apps instalados</span>
+                </span>
+                <span class="setting-value">Atualizar</span>
+              </button>
+              <button class="setting-row" type="button" data-action="reload">
+                <span class="setting-icon">⟳</span>
+                <span class="setting-copy">
+                  <strong>Reiniciar interface</strong>
+                  <span id="version-label">Consultando versão...</span>
+                </span>
+                <span class="setting-value">Reiniciar</span>
+              </button>
+              <button class="setting-row" type="button" data-action="reset-prefs">
+                <span class="setting-icon">↺</span>
+                <span class="setting-copy">
+                  <strong>Restaurar padrões</strong>
+                  <span>Volta tema, escala e opções ao original</span>
+                </span>
+                <span class="setting-value">Restaurar</span>
+              </button>
+            </div>
+          </div>
+
         </div>
       </section>
     </main>
