@@ -70,6 +70,7 @@
       var el = $('toggle-' + k);
       if (el) el.className = 'toggle' + (prefs[k] ? ' on' : '');
     });
+    scale();
     clock();
   }
 
@@ -173,7 +174,8 @@
   function scale() {
     var w = window.innerWidth || document.documentElement.clientWidth;
     var h = window.innerHeight || document.documentElement.clientHeight;
-    document.documentElement.style.fontSize = Math.max(8, Math.min(w / 120, h / 67.5)) + 'px';
+    var factor = prefs.scale === 'compact' ? 0.9 : prefs.scale === 'large' ? 1.1 : 1;
+    document.documentElement.style.fontSize = Math.max(8, Math.min(w / 120, h / 67.5) * factor) + 'px';
   }
 
   /* Splash */
@@ -561,11 +563,8 @@
     if (key === 'Escape' || key === 'Backspace' || key === 'GoBack' || code === 4 || code === 27 || (code === 8 && !typing)) {
       e.preventDefault();
       if (typing) {
-        if (document.activeElement.value && (key === 'Escape' || key === 'GoBack' || code === 4 || code === 27)) {
-          document.activeElement.value = '';
-          renderApps();
-        }
         document.activeElement.blur();
+        return;
       }
       if (state.page !== 'home') goPage('home');
     }
