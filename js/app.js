@@ -330,7 +330,7 @@
   }
 
   function loadApps() {
-    var b = find('apps'), raw = '', list;
+    var b = find('apps'), raw = '', list, loaded = false;
 
     if (!b && !isAndroid) {
       state.demo = true;
@@ -339,6 +339,7 @@
       }));
       state.diag = 'Sem ponte (navegador)';
       setStatus('Modo demonstração (navegador)', true);
+      loaded = true;
     } else if (!b) {
       state.diag = 'Ponte Android não encontrada (Android.getApps)';
       setStatus('Aguardando o aplicativo Android...', true);
@@ -351,6 +352,7 @@
         state.demo = false;
         state.diag = b.label + ' → ' + state.apps.length + ' apps';
         setStatus('TV conectada · ' + state.apps.length + ' aplicativos');
+        loaded = true;
       } catch (e) {
         state.diag = b.label + ' falhou: ' + String(e && e.message || e) + ' | ' + String(raw).slice(0, 60);
         setStatus('Falha ao ler aplicativos', true);
@@ -368,6 +370,7 @@
       state.tries++;
       setTimeout(loadApps, 1500);
     }
+    return loaded;
   }
 
   function waitReady() {
@@ -459,10 +462,9 @@
       if (!ok) toast(state.demo ? 'Disponível apenas na TV Box.' : 'Não foi possível abrir as configurações.');
     } else if (name === 'refresh') {
       state.tries = 0;
-      var before = state.apps.length;
-      loadApps();
+      var loaded = loadApps();
       if (state.demo) toast('Modo demonstração: lista de exemplo carregada.');
-      else if (state.apps.length || before) toast('Lista atualizada: ' + state.apps.length + ' aplicativos.');
+      else if (loaded) toast('Lista atualizada: ' + state.apps.length + ' aplicativos.');
       else toast('Não foi possível carregar os aplicativos. Verifique a conexão com o APK.');
     } else if (name === 'reload') {
       window.location.reload();
