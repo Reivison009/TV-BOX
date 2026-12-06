@@ -199,24 +199,64 @@
     else if (name === 'reload') window.location.reload();
   }
 
-  /* Navegação por controle remoto: escolhe o item mais alinhado à direção */
+  /* Navegação previsível: grade fixa na home e alinhamento nas páginas internas */
+  function visibleFocusable() {
+    return all('#page-' + state.page + ' button, #page-' + state.page + ' input, .nav-item').filter(function (e) {
+      return e.offsetWidth > 0 && e.offsetHeight > 0 && !e.disabled;
+    });
+  }
   function moveFocus(dir) {
-    var scope = document.querySelectorAll('#page-' + state.page + ' button, #page-' + state.page + ' input, .nav-item');
-    var items = Array.prototype.slice.call(scope).filter(function (e) { return e.offsetWidth > 0 && e.offsetHeight > 0; });
-    var cur = document.activeElement;
+    var items = visibleFocusable(), cur = document.activeElement, best = null, bs = Infinity;
     if (!cur || items.indexOf(cur) < 0) { focusFirst(); return; }
-    var a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2, best = null, bs = Infinity;
+
+    var tiles = all('#page-home .launcher-tile').filter(function (e) { return e.offsetWidth > 0; });
+    var nav = all('.nav-item').filter(function (e) { return e.offsetWidth > 0; });
+    var tileIndex = tiles.indexOf(cur), navIndex = nav.indexOf(cur);
+
+    if (state.page === 'home' && tileIndex > -1) {
+      var col = tileIndex % 3, row = Math.floor(tileIndex / 3), next = -1;
+      if (dir === 'left' && col > 0) next = tileIndex - 1;
+      if (dir === 'right' && col < 2 && tileIndex + 1 < tiles.length) next = tileIndex + 1;
+      if (dir === 'up' && row > 0) next = tileIndex - 3;
+      if (dir === 'down' && row < 1 && tileIndex + 3 < tiles.length) next = tileIndex + 3;
+      if (next > -1 && tiles[next]) { tiles[next].focus(); return; }
+      if (dir === 'down' && row === 1 && nav.length) { nav[0].focus(); return; }
+      return;
+    }
+    if (navIndex > -1) {
+      if (dir === 'left' && navIndex > 0) nav[navIndex - 1].focus();
+      else if (dir === 'right' && navIndex < nav.length - 1) nav[navIndex + 1].focus();
+      else if (dir === 'up') {
+        var first = document.querySelector('#page-' + state.page + ' button, #page-' + state.page + ' input');
+        if (first) first.focus();
+      }
+      return;
+    }
+
+    var a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
     items.forEach(function (it) {
-      if (it === cur) return;
-      var r = it.getBoundingClientRect(), dx = r.left + r.width / 2 - ax, dy = r.top + r.height / 2 - ay;
-      var fwd = dir === 'left' ? -dx : dir === 'right' ? dx : dir === 'up' ? -dy : dy;
-      var cross = (dir === 'left' || dir === 'right') ? Math.abs(dy) : Math.abs(dx);
-      if (fwd < 4) return;
-      var score = fwd + cross * 3 + (cross > fwd * 1.2 ? 2000 : 0);
+      if (it === cur || it.className.indexOf('nav-item') > -1) return;
+      var b = it.getBoundingClientRect(), dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
+      var horizontal = dir === 'left' || dir === 'right';
+      var forward = horizontal ? (dir === 'left' ? -dx : dx) : (dir === 'up' ? -dy : dy);
+      var cross = horizontal ? Math.abs(dy) : Math.abs(dx);
+      if (forward < 5) return;
+      var tolerance = Math.max(42, Math.min(a.width, a.height) * 0.65);
+      var score = forward + cross * 2.4 + (cross > tolerance ? cross * 3 : 0);
       if (score < bs) { bs = score; best = it; }
     });
     if (best) best.focus();
+    else if (dir === 'down' && nav.length) nav[0].focus();
   }
+
+  /* O mouse/ponteiro também controla o foco, sem interferir no D-pad */
+  function focusFromPointer(e) {
+    var target = closest(e.target, 'button, input');
+    if (!target || target.disabled || target.offsetWidth === 0 || target.offsetHeight === 0) return;
+    if (document.activeElement !== target) target.focus();
+  }
+  on(document, 'mousemove', focusFromPointer);
+  on(document, 'mousedown', focusFromPointer);
 
   on(document, 'click', function (e) {
     var t = e.target, el;
