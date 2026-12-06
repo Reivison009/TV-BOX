@@ -24,7 +24,14 @@
       var raw = localStorage.getItem(PREFS_KEY);
       if (!raw) return Object.assign({}, DEFAULT_PREFS);
       var p = JSON.parse(raw);
-      return Object.assign({}, DEFAULT_PREFS, p);
+      var clean = Object.assign({}, DEFAULT_PREFS, p && typeof p === 'object' ? p : {});
+      if (['cinema', 'ocean', 'midnight'].indexOf(clean.theme) < 0) clean.theme = DEFAULT_PREFS.theme;
+      if (['compact', 'normal', 'large'].indexOf(clean.scale) < 0) clean.scale = DEFAULT_PREFS.scale;
+      if (!/^#[0-9a-fA-F]{6}$/.test(clean.accent)) clean.accent = DEFAULT_PREFS.accent;
+      ['animations', 'showFeatured', 'clock24'].forEach(function (key) {
+        clean[key] = typeof clean[key] === 'boolean' ? clean[key] : DEFAULT_PREFS[key];
+      });
+      return clean;
     } catch (e) {
       return Object.assign({}, DEFAULT_PREFS);
     }
@@ -130,7 +137,7 @@
       if (!o) continue;
       for (var j = 0; j < METHODS[kind].length; j++) {
         var m = METHODS[kind][j];
-        if (o[m]) return { o: o, m: m, label: OBJS[i] + '.' + m };
+        if (typeof o[m] === 'function') return { o: o, m: m, label: OBJS[i] + '.' + m };
       }
     }
     return null;
@@ -182,7 +189,7 @@
       state.ready = true;
       splash(100, 'Pronto!');
       setTimeout(function () {
-        document.body.className = 'ready';
+        document.body.classList.add('ready');
         focusFirst();
       }, 350);
     }, wait > 0 ? wait : 0);
@@ -220,6 +227,8 @@
   }
 
   function goPage(page, filter) {
+    if (['home', 'apps', 'device', 'settings'].indexOf(page) < 0) page = 'home';
+    if (page === 'apps' && ['all', 'video', 'music', 'recommended'].indexOf(filter || 'all') < 0) filter = 'all';
     state.page = page;
     if (page === 'apps') {
       state.filter = filter || 'all';
@@ -310,7 +319,8 @@
         };
       })
       .sort(function (a, b) {
-        return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1;
+        var left = a.name.toLowerCase(), right = b.name.toLowerCase();
+        return left < right ? -1 : left > right ? 1 : 0;
       });
   }
 
@@ -377,8 +387,7 @@
       return;
     }
     try {
-      try { r = call('launch', [pkg, act]); }
-      catch (e1) { r = call('launch', [pkg]); }
+      r = act ? call('launch', [pkg, act]) : call('launch', [pkg]);
       if (r === false || r === 'false') toast('Não foi possível abrir este aplicativo.');
     } catch (e) {
       log('launchApp', e);
@@ -418,14 +427,25 @@
     r.onreadystatechange = function () {
       if (r.readyState !== 4) return;
       try {
-        state.version = JSON.parse(r.responseText).version;
+        var data = JSON.parse(r.responseText);
+        if (!data || !/^\d+\.\d+\.\d+/.test(String(data.version || ''))) throw new Error('versão inválida');
+        state.version = String(data.version);
       } catch (e) {
-        state.version = state.version || '1.2.0';
+        state.version = state.version || '1.3.5';
       }
       $('version-label').textContent = 'Versão ' + state.version + ' · recarrega a interface';
       $('footer-version').textContent = 'v' + state.version;
     };
-    r.send();
+    r.onerror = r.ontimeout = function () {
+      state.version = state.version || '1.3.5';
+      $('version-label').textContent = 'Versão ' + state.version + ' · atualização indisponível';
+      $('footer-version').textContent = 'v' + state.version;
+    };
+    try { r.send(); } catch (e) {
+      state.version = state.version || '1.3.5';
+      $('version-label').textContent = 'Versão ' + state.version;
+      $('footer-version').textContent = 'v' + state.version;
+    }
   }
 
   /* Ações das configurações */
@@ -439,8 +459,11 @@
       if (!ok) toast(state.demo ? 'Disponível apenas na TV Box.' : 'Não foi possível abrir as configurações.');
     } else if (name === 'refresh') {
       state.tries = 0;
+      var before = state.apps.length;
       loadApps();
-      toast('Aplicativos atualizados (' + state.apps.length + ').');
+      if (state.demo) toast('Modo demonstração: lista de exemplo carregada.');
+      else if (state.apps.length || before) toast('Lista atualizada: ' + state.apps.length + ' aplicativos.');
+      else toast('Não foi possível carregar os aplicativos. Verifique a conexão com o APK.');
     } else if (name === 'reload') {
       window.location.reload();
     } else if (name === 'reset-prefs') {
@@ -450,7 +473,7 @@
 
   /* Navegação por controle remoto — escolhe o item mais alinhado à direção */
   function moveFocus(dir) {
-    var scope = document.querySelectorAll('#page-' + state.page + ' button, #page-' + state.page + ' input, .nav-item');
+    var scope = document.querySelectorAll('#page-' + state.page + ' button:not([disabled]), #page-' + state.page + ' input:not([disabled]), .nav-item:not([disabled])');
     var items = Array.prototype.slice.call(scope).filter(function (e) {
       return e.offsetWidth > 0 && e.offsetHeight > 0;
     });
@@ -516,7 +539,7 @@
     else if (key === 'ArrowUp' || code === 19 || code === 38) dir = 'up';
     else if (key === 'ArrowDown' || code === 20 || code === 40) dir = 'down';
 
-    var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+    var typing = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
 
     if (dir) {
       if (typing && (dir === 'left' || dir === 'right')) return;
@@ -535,9 +558,12 @@
     /* Back / Escape */
     if (key === 'Escape' || key === 'Backspace' || key === 'GoBack' || code === 4 || code === 27 || (code === 8 && !typing)) {
       e.preventDefault();
-      if (typing && document.activeElement.value) {
-        if (code !== 8 && key !== 'Backspace') document.activeElement.blur();
-        return;
+      if (typing) {
+        if (document.activeElement.value && (key === 'Escape' || key === 'GoBack' || code === 4 || code === 27)) {
+          document.activeElement.value = '';
+          renderApps();
+        }
+        document.activeElement.blur();
       }
       if (state.page !== 'home') goPage('home');
     }
