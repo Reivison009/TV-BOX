@@ -182,9 +182,9 @@
   function updateClock() {
     var now = new Date();
     if (byId('clock')) byId('clock').textContent =
-      now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Recife' });
     if (byId('date')) byId('date').textContent =
-      now.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+      now.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', timeZone: 'America/Recife' });
   }
 
   function loadVersion() {
@@ -327,7 +327,7 @@
   loadDevice();
 
   setTimeout(function () {
-    var homeNav = document.querySelector('.nav-item[data-page="home"]');
-    if (homeNav) homeNav.focus();
+    var firstTile = document.querySelector('.launcher-tile');
+    if (firstTile) firstTile.focus();
   }, 300);
 }());
