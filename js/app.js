@@ -8,6 +8,77 @@
     appsDone: false, tries: 0, sig: null, diag: '', version: ''
   };
 
+  var PREFS_KEY = 'nova_tv_prefs_v1';
+  var DEFAULT_PREFS = {
+    theme: 'cinema',
+    accent: '#3ecbff',
+    scale: 'normal',
+    animations: true,
+    showFeatured: true,
+    clock24: true
+  };
+  var prefs = loadPrefs();
+
+  function loadPrefs() {
+    try {
+      var raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return Object.assign({}, DEFAULT_PREFS);
+      var p = JSON.parse(raw);
+      return Object.assign({}, DEFAULT_PREFS, p);
+    } catch (e) {
+      return Object.assign({}, DEFAULT_PREFS);
+    }
+  }
+
+  function savePrefs() {
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  function applyPrefs() {
+    var b = document.body;
+    b.classList.remove('theme-cinema', 'theme-ocean', 'theme-midnight', 'no-animations', 'hide-featured', 'scale-compact', 'scale-normal', 'scale-large');
+    if (prefs.theme && prefs.theme !== 'cinema') b.classList.add('theme-' + prefs.theme);
+    if (!prefs.animations) b.classList.add('no-animations');
+    if (!prefs.showFeatured) b.classList.add('hide-featured');
+    if (prefs.scale && prefs.scale !== 'normal') b.classList.add('scale-' + prefs.scale);
+
+    var a = prefs.accent || DEFAULT_PREFS.accent;
+    document.documentElement.style.setProperty('--accent', a);
+    document.documentElement.style.setProperty('--accent-glow', a);
+
+    // UI controls
+    all('.segmented[data-pref]').forEach(function (seg) {
+      var key = seg.getAttribute('data-pref');
+      all('.seg-btn', seg).forEach(function (btn) {
+        btn.className = 'seg-btn' + (btn.getAttribute('data-value') === prefs[key] ? ' active' : '');
+      });
+    });
+    all('.color-swatches[data-pref]').forEach(function (wrap) {
+      var key = wrap.getAttribute('data-pref');
+      all('.swatch', wrap).forEach(function (btn) {
+        btn.className = 'swatch' + (btn.getAttribute('data-value') === prefs[key] ? ' active' : '');
+      });
+    });
+    ['animations', 'showFeatured', 'clock24'].forEach(function (k) {
+      var el = $('toggle-' + k);
+      if (el) el.className = 'toggle' + (prefs[k] ? ' on' : '');
+    });
+    clock();
+  }
+
+  function setPref(key, value) {
+    prefs[key] = value;
+    savePrefs();
+    applyPrefs();
+  }
+
+  function resetPrefs() {
+    prefs = Object.assign({}, DEFAULT_PREFS);
+    savePrefs();
+    applyPrefs();
+    toast('Preferências restauradas.');
+  }
+
   var DAYS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
   var MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
@@ -129,9 +200,15 @@
   /* Relógio */
   function clock() {
     var d = new Date();
-    $('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
-    $('date').textContent = DAYS[d.getDay()] + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()];
     var h = d.getHours();
+    var m = pad(d.getMinutes());
+    if (prefs.clock24) {
+      $('clock').textContent = pad(h) + ':' + m;
+    } else {
+      var h12 = h % 12; if (h12 === 0) h12 = 12;
+      $('clock').textContent = h12 + ':' + m + (h < 12 ? ' AM' : ' PM');
+    }
+    $('date').textContent = DAYS[d.getDay()] + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()];
     $('greeting').textContent = (h < 12 ? 'BOM DIA' : h < 18 ? 'BOA TARDE' : 'BOA NOITE');
   }
 
@@ -366,6 +443,8 @@
       toast('Aplicativos atualizados (' + state.apps.length + ').');
     } else if (name === 'reload') {
       window.location.reload();
+    } else if (name === 'reset-prefs') {
+      resetPrefs();
     }
   }
 
@@ -404,6 +483,23 @@
     if ((el = closest(t, '[data-action]'))) return action(el.getAttribute('data-action'));
     if ((el = closest(t, '[data-filter]'))) return goPage('apps', el.getAttribute('data-filter'));
     if ((el = closest(t, '[data-page]'))) return goPage(el.getAttribute('data-page'));
+
+    /* Preferências */
+    if ((el = closest(t, '.seg-btn'))) {
+      var seg = closest(el, '[data-pref]');
+      if (seg) setPref(seg.getAttribute('data-pref'), el.getAttribute('data-value'));
+      return;
+    }
+    if ((el = closest(t, '.swatch'))) {
+      var wrap = closest(el, '[data-pref]');
+      if (wrap) setPref(wrap.getAttribute('data-pref'), el.getAttribute('data-value'));
+      return;
+    }
+    if ((el = closest(t, '[data-pref-toggle]'))) {
+      var key = el.getAttribute('data-pref-toggle');
+      setPref(key, !prefs[key]);
+      return;
+    }
   });
 
   on($('app-search'), 'input', renderApps);
@@ -480,6 +576,7 @@
   };
 
   /* Boot */
+  applyPrefs();
   scale();
   clock();
   setInterval(clock, 15000);
