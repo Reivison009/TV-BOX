@@ -239,10 +239,11 @@ button:focus{
   box-shadow:0 0 3.4rem rgba(45,155,255,.34),inset 0 0 2rem rgba(115,203,255,.18);
   animation:core-float 6s ease-in-out infinite;
 }
-.art-orbit-a{animation:orbit-drift 18s linear infinite}
-.art-orbit-b{animation:orbit-drift 24s linear infinite reverse}
-@keyframes core-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
-@keyframes orbit-drift{from{rotate:0deg}to{rotate:360deg}}
+.art-orbit-a{animation:orbit-a 18s linear infinite}
+.art-orbit-b{animation:orbit-b 24s linear infinite}
+@keyframes core-float{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(-8deg) translateY(-7px)}}
+@keyframes orbit-a{from{transform:rotate(-25deg) scaleY(.48)}to{transform:rotate(335deg) scaleY(.48)}}
+@keyframes orbit-b{from{transform:rotate(55deg) scaleY(.5)}to{transform:rotate(415deg) scaleY(.5)}}
 .home-apps .app-card{flex:0 0 10.2rem}
 .app-grid .app-card{min-height:10rem}
 .app-grid .app-icon,.app-grid .app-icon-fallback{width:4.5rem;height:4.5rem}
