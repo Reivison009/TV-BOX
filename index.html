@@ -2,61 +2,83 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080d18">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0877c9">
   <title>NOVA TV</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand"><div class="brand-mark">N</div><div><strong>NOVA</strong><span>TV LAUNCHER</span></div></div>
-      <nav class="navigation" aria-label="Navegação principal">
-        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Início</span></button>
-        <button class="nav-item" data-page="apps"><span class="nav-icon">▦</span><span>Aplicativos</span></button>
-        <button class="nav-item" data-page="device"><span class="nav-icon">▣</span><span>Dispositivo</span></button>
-        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Configurações</span></button>
-      </nav>
-      <div class="sidebar-bottom"><span class="status-dot"></span><span id="connection-label">Sistema pronto</span></div>
-    </aside>
+  <div class="tv-screen">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div class="brand-copy"><strong>NOVA TV</strong><span>SMART ENTERTAINMENT</span></div>
+      </div>
+      <div class="topbar-right">
+        <div class="system-status"><span class="status-dot"></span><span id="connection-label">Sistema pronto</span></div>
+        <div class="clock"><strong id="clock">--:--</strong><span id="date">Carregando data</span></div>
+      </div>
+    </header>
 
     <main class="main-content">
-      <header class="topbar">
-        <div><span class="eyebrow" id="page-eyebrow">SEU ESPAÇO DIGITAL</span><h1 id="page-title">Início</h1></div>
-        <div class="topbar-right"><div class="clock"><strong id="clock">--:--</strong><span id="date">Carregando data</span></div><div class="avatar">N</div></div>
-      </header>
-
       <section class="page active" id="page-home">
-        <div class="hero">
-          <div class="hero-copy"><span class="pill"><span class="status-dot"></span> SUA TV, DO SEU JEITO</span><h2>Bem-vindo ao<br><span>NOVA TV.</span></h2><p>Um jeito mais simples e organizado de aproveitar sua TV Box.</p><button class="primary-button" data-go="apps">Explorar aplicativos <span>→</span></button></div>
-          <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="screen-icon"><div class="screen-glow"></div><div class="screen-logo">N</div><div class="screen-stand"></div></div><div class="floating-chip chip-one">NOVA OS</div><div class="floating-chip chip-two">SMART EXPERIENCE</div></div>
+        <div class="welcome-line"><span>SEJA BEM-VINDO</span><h1>O que vamos assistir hoje?</h1></div>
+        <div class="launcher-grid">
+          <button class="launcher-tile tile-video" type="button" data-page="apps">
+            <span class="tile-icon">▶</span><span class="tile-title">Online Video</span><span class="tile-subtitle">Vídeos e streaming</span>
+          </button>
+          <button class="launcher-tile tile-recommended" type="button" data-page="apps">
+            <span class="tile-icon">✦</span><span class="tile-title">My Recommended</span><span class="tile-subtitle">Aplicativos em destaque</span>
+          </button>
+          <button class="launcher-tile tile-settings" type="button" data-page="settings">
+            <span class="tile-icon">⚙</span><span class="tile-title">Settings</span><span class="tile-subtitle">Ajustes do NOVA TV</span>
+          </button>
+          <button class="launcher-tile tile-apps" type="button" data-page="apps">
+            <span class="tile-icon">▦</span><span class="tile-title">My Apps</span><span class="tile-subtitle">Todos os aplicativos</span>
+          </button>
+          <button class="launcher-tile tile-music" type="button" data-page="apps">
+            <span class="tile-icon">♫</span><span class="tile-title">Music</span><span class="tile-subtitle">Seus apps de música</span>
+          </button>
+          <button class="launcher-tile tile-local" type="button" data-page="device">
+            <span class="tile-icon">▣</span><span class="tile-title">Local</span><span class="tile-subtitle">Informações da TV Box</span>
+          </button>
         </div>
-        <div class="section-heading"><div><span class="eyebrow">ACESSO RÁPIDO</span><h2>Seus aplicativos</h2></div><button class="text-button" data-go="apps">Ver todos <span>→</span></button></div>
-        <div class="app-grid compact-grid" id="home-apps"><div class="empty-state">Carregando aplicativos da TV...</div></div>
-        <div class="bottom-info"><div class="info-icon">✦</div><div><strong>Feito para sua TV Box</strong><span>Navegue usando as setas e o botão OK do controle remoto.</span></div></div>
+        <div class="home-bottom">
+          <span class="remote-hint">Use as setas do controle para navegar e OK para selecionar</span>
+          <span class="version-mini" id="footer-version">NOVA TV</span>
+        </div>
       </section>
 
-      <section class="page" id="page-apps">
-        <div class="section-heading apps-heading"><div><span class="eyebrow">BIBLIOTECA</span><h2>Todos os aplicativos</h2></div><label class="search-box"><span>⌕</span><input id="app-search" type="search" placeholder="Buscar aplicativo..." autocomplete="off"></label></div>
+      <section class="page inner-page" id="page-apps">
+        <div class="page-heading">
+          <div><span class="eyebrow">BIBLIOTECA</span><h1>Meus aplicativos</h1></div>
+          <label class="search-box"><span>⌕</span><input id="app-search" type="search" placeholder="Buscar aplicativo..." autocomplete="off"></label>
+        </div>
         <div class="app-grid" id="all-apps"><div class="empty-state">Carregando aplicativos...</div></div>
       </section>
 
-      <section class="page" id="page-device">
-        <div class="section-heading"><div><span class="eyebrow">INFORMAÇÕES DO SISTEMA</span><h2>Seu dispositivo</h2></div></div>
-        <div class="device-card"><div class="device-visual"><div class="device-ring">N</div><span>NOVA TV</span></div><div class="device-details" id="device-details"><div class="empty-state">Consultando informações do dispositivo...</div></div></div>
+      <section class="page inner-page" id="page-device">
+        <div class="page-heading"><div><span class="eyebrow">SISTEMA</span><h1>Informações do dispositivo</h1></div></div>
+        <div class="device-card"><div class="device-visual"><div class="device-ring">N</div><span>NOVA TV BOX</span></div><div class="device-details" id="device-details"><div class="empty-state">Consultando informações...</div></div></div>
       </section>
 
-      <section class="page" id="page-settings">
-        <div class="section-heading"><div><span class="eyebrow">PERSONALIZAÇÃO</span><h2>Configurações</h2></div></div>
+      <section class="page inner-page" id="page-settings">
+        <div class="page-heading"><div><span class="eyebrow">PERSONALIZAÇÃO</span><h1>Configurações</h1></div></div>
         <div class="settings-list">
-          <div class="setting-row"><div class="setting-icon">◐</div><div class="setting-copy"><strong>Aparência</strong><span>Interface escura do NOVA TV</span></div><span class="setting-value">Escuro</span></div>
+          <div class="setting-row"><div class="setting-icon">◐</div><div class="setting-copy"><strong>Aparência</strong><span>Interface clássica NOVA TV</span></div><span class="setting-value">Ativa</span></div>
           <div class="setting-row"><div class="setting-icon">⌨</div><div class="setting-copy"><strong>Controle remoto</strong><span>Navegação por setas, OK e voltar</span></div><span class="setting-value">Ativado</span></div>
           <div class="setting-row"><div class="setting-icon">↻</div><div class="setting-copy"><strong>Versão da interface</strong><span id="version-label">Consultando versão...</span></div><span class="setting-value">Web</span></div>
-          <div class="setting-row"><div class="setting-icon">ⓘ</div><div class="setting-copy"><strong>Sobre o NOVA</strong><span>Interface independente para sua TV Box</span></div><span class="setting-value">NOVA</span></div>
+          <div class="setting-row"><div class="setting-icon">ⓘ</div><div class="setting-copy"><strong>Sobre o NOVA</strong><span>Launcher independente para sua TV Box</span></div><span class="setting-value">NOVA</span></div>
         </div>
       </section>
-      <footer class="footer"><span>NOVA TV <span class="footer-separator">•</span> Onde sua TV ganha uma nova experiência.</span><span id="footer-version">Interface Web</span></footer>
     </main>
+
+    <nav class="bottom-nav" aria-label="Atalhos">
+      <button class="nav-item active" data-page="home"><span>⌂</span>Início</button>
+      <button class="nav-item" data-page="apps"><span>▦</span>Meus apps</button>
+      <button class="nav-item" data-page="device"><span>▣</span>Dispositivo</button>
+      <button class="nav-item" data-page="settings"><span>⚙</span>Configurações</button>
+    </nav>
   </div>
   <div class="toast" id="toast" role="status"></div>
   <script src="js/app.js"></script>
