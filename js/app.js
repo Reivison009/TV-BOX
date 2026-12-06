@@ -212,6 +212,8 @@
     var tiles = all('#page-home .launcher-tile').filter(function (e) { return e.offsetWidth > 0; });
     var nav = all('.nav-item').filter(function (e) { return e.offsetWidth > 0; });
     var tileIndex = tiles.indexOf(cur), navIndex = nav.indexOf(cur);
+    var homeApps = all('#home-apps .app-card').filter(function (e) { return e.offsetWidth > 0; });
+    var homeAppIndex = homeApps.indexOf(cur);
 
     if (state.page === 'home' && tileIndex > -1) {
       var col = tileIndex % 3, row = Math.floor(tileIndex / 3), next = -1;
@@ -220,7 +222,17 @@
       if (dir === 'up' && row > 0) next = tileIndex - 3;
       if (dir === 'down' && row < 1 && tileIndex + 3 < tiles.length) next = tileIndex + 3;
       if (next > -1 && tiles[next]) { tiles[next].focus(); return; }
-      if (dir === 'down' && row === 1 && nav.length) { nav[0].focus(); return; }
+      if (dir === 'down' && row === 1) {
+        if (homeApps.length) homeApps[0].focus();
+        else if (nav.length) nav[0].focus();
+      }
+      return;
+    }
+    if (state.page === 'home' && homeAppIndex > -1) {
+      if (dir === 'left' && homeAppIndex > 0) homeApps[homeAppIndex - 1].focus();
+      else if (dir === 'right' && homeAppIndex < homeApps.length - 1) homeApps[homeAppIndex + 1].focus();
+      else if (dir === 'up') tiles[3 + Math.min(homeAppIndex, 2)].focus();
+      else if (dir === 'down' && nav.length) nav[0].focus();
       return;
     }
     if (navIndex > -1) {
