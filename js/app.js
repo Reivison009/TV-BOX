@@ -29,10 +29,10 @@
   function parse(v) { if (typeof v === 'string') { try { return JSON.parse(v); } catch (e) { return null; } } return v; }
   function log(tag, e) { if (window.console) console.log('NOVA ' + tag + ':', e); }
 
-  /* Escala: 1920x1080 = 16px, para qualquer resolução de TV */
+  /* Escala compacta: 1920x1080 = 12px; reduz toda a interface proporcionalmente */
   function scale() {
     var w = window.innerWidth || document.documentElement.clientWidth, h = window.innerHeight || document.documentElement.clientHeight;
-    document.documentElement.style.fontSize = Math.max(8, Math.min(w / 120, h / 67.5)) + 'px';
+    document.documentElement.style.fontSize = Math.max(8, Math.min(w / 160, h / 90)) + 'px';
   }
 
   /* Tela de carregamento */
