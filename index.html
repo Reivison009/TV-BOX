@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <title>NOVA TV</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">N</div><div><strong>NOVA</strong><span>TV LAUNCHER</span></div></div>
+      <nav class="navigation" aria-label="Navegação principal">
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Início</span></button>
+        <button class="nav-item" data-page="apps"><span class="nav-icon">▦</span><span>Aplicativos</span></button>
+        <button class="nav-item" data-page="device"><span class="nav-icon">▣</span><span>Dispositivo</span></button>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Configurações</span></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span id="connection-label">Sistema pronto</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><span class="eyebrow" id="page-eyebrow">SEU ESPAÇO DIGITAL</span><h1 id="page-title">Início</h1></div>
+        <div class="topbar-right"><div class="clock"><strong id="clock">--:--</strong><span id="date">Carregando data</span></div><div class="avatar">N</div></div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-copy"><span class="pill"><span class="status-dot"></span> SUA TV, DO SEU JEITO</span><h2>Bem-vindo ao<br><span>NOVA TV.</span></h2><p>Um jeito mais simples e organizado de aproveitar sua TV Box.</p><button class="primary-button" data-go="apps">Explorar aplicativos <span>→</span></button></div>
+          <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="screen-icon"><div class="screen-glow"></div><div class="screen-logo">N</div><div class="screen-stand"></div></div><div class="floating-chip chip-one">NOVA OS</div><div class="floating-chip chip-two">SMART EXPERIENCE</div></div>
+        </div>
+        <div class="section-heading"><div><span class="eyebrow">ACESSO RÁPIDO</span><h2>Seus aplicativos</h2></div><button class="text-button" data-go="apps">Ver todos <span>→</span></button></div>
+        <div class="app-grid compact-grid" id="home-apps"><div class="empty-state">Carregando aplicativos da TV...</div></div>
+        <div class="bottom-info"><div class="info-icon">✦</div><div><strong>Feito para sua TV Box</strong><span>Navegue usando as setas e o botão OK do controle remoto.</span></div></div>
+      </section>
+
+      <section class="page" id="page-apps">
+        <div class="section-heading apps-heading"><div><span class="eyebrow">BIBLIOTECA</span><h2>Todos os aplicativos</h2></div><label class="search-box"><span>⌕</span><input id="app-search" type="search" placeholder="Buscar aplicativo..." autocomplete="off"></label></div>
+        <div class="app-grid" id="all-apps"><div class="empty-state">Carregando aplicativos...</div></div>
+      </section>
+
+      <section class="page" id="page-device">
+        <div class="section-heading"><div><span class="eyebrow">INFORMAÇÕES DO SISTEMA</span><h2>Seu dispositivo</h2></div></div>
+        <div class="device-card"><div class="device-visual"><div class="device-ring">N</div><span>NOVA TV</span></div><div class="device-details" id="device-details"><div class="empty-state">Consultando informações do dispositivo...</div></div></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="section-heading"><div><span class="eyebrow">PERSONALIZAÇÃO</span><h2>Configurações</h2></div></div>
+        <div class="settings-list">
+          <div class="setting-row"><div class="setting-icon">◐</div><div class="setting-copy"><strong>Aparência</strong><span>Interface escura do NOVA TV</span></div><span class="setting-value">Escuro</span></div>
+          <div class="setting-row"><div class="setting-icon">⌨</div><div class="setting-copy"><strong>Controle remoto</strong><span>Navegação por setas, OK e voltar</span></div><span class="setting-value">Ativado</span></div>
+          <div class="setting-row"><div class="setting-icon">↻</div><div class="setting-copy"><strong>Versão da interface</strong><span id="version-label">Consultando versão...</span></div><span class="setting-value">Web</span></div>
+          <div class="setting-row"><div class="setting-icon">ⓘ</div><div class="setting-copy"><strong>Sobre o NOVA</strong><span>Interface independente para sua TV Box</span></div><span class="setting-value">NOVA</span></div>
+        </div>
+      </section>
+      <footer class="footer"><span>NOVA TV <span class="footer-separator">•</span> Onde sua TV ganha uma nova experiência.</span><span id="footer-version">Interface Web</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
