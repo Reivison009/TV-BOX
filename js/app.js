@@ -140,9 +140,13 @@
 
   /* Scale */
   function scale() {
-    var w = window.innerWidth || document.documentElement.clientWidth;
-    var h = window.innerHeight || document.documentElement.clientHeight;
-    var base = Math.max(8, Math.min(w / 120, h / 67.5));
+    var w = window.innerWidth || document.documentElement.clientWidth || 1920;
+    var h = window.innerHeight || document.documentElement.clientHeight || 1080;
+    if (w < 320) w = 1920;
+    if (h < 240) h = 1080;
+    var base = Math.min(w / 120, h / 67.5);
+    if (base < 10) base = 10;
+    if (base > 22) base = 22;
     if (prefs.scale === 'compact') base *= 0.92;
     if (prefs.scale === 'large') base *= 1.08;
     document.documentElement.style.fontSize = base + 'px';
@@ -175,8 +179,12 @@
   }
   function applyPrefs() {
     var b = document.body;
-    b.className = b.className.replace(/\btheme-\S+/g, '').replace(/\bwall-\S+/g, '').replace(/\bmode-\S+/g, '').replace(/\bscale-\S+/g, '');
-    /* keep ready */
+    /* Remove only managed classes, preserve ready and others */
+    var managed = ['theme-cinema','theme-ocean','theme-midnight','wall-default','wall-aurora','wall-ember','wall-forest',
+      'mode-streaming','mode-full','no-animations','hide-featured','hide-recent',
+      'scale-compact','scale-normal','scale-large'];
+    managed.forEach(function (c) { b.classList.remove(c); });
+
     if (state.ready) b.classList.add('ready');
     else b.classList.remove('ready');
 
@@ -187,7 +195,8 @@
     if (!prefs.animations) b.classList.add('no-animations');
     if (!prefs.showFeatured) b.classList.add('hide-featured');
     if (!prefs.showRecent) b.classList.add('hide-recent');
-    if (prefs.scale && prefs.scale !== 'normal') b.classList.add('scale-' + prefs.scale);
+    if (prefs.scale === 'compact') b.classList.add('scale-compact');
+    if (prefs.scale === 'large') b.classList.add('scale-large');
 
     document.documentElement.style.setProperty('--accent', prefs.accent || DEFAULT_PREFS.accent);
     document.documentElement.style.setProperty('--accent-glow', prefs.accent || DEFAULT_PREFS.accent);
@@ -195,18 +204,22 @@
     all('.segmented[data-pref]').forEach(function (seg) {
       var key = seg.getAttribute('data-pref');
       all('.seg-btn', seg).forEach(function (btn) {
-        btn.className = 'seg-btn' + (btn.getAttribute('data-value') === String(prefs[key]) ? ' active' : '');
+        var on = btn.getAttribute('data-value') === String(prefs[key]);
+        if (on) btn.classList.add('active'); else btn.classList.remove('active');
       });
     });
     all('.color-swatches[data-pref]').forEach(function (wrap) {
       var key = wrap.getAttribute('data-pref');
       all('.swatch', wrap).forEach(function (btn) {
-        btn.className = 'swatch' + (btn.getAttribute('data-value') === prefs[key] ? ' active' : '');
+        var on = btn.getAttribute('data-value') === prefs[key];
+        if (on) btn.classList.add('active'); else btn.classList.remove('active');
       });
     });
     ['animations', 'focusSound', 'showFeatured', 'showRecent', 'clock24', 'screensaver', 'kidsMode'].forEach(function (k) {
       var el = $('toggle-' + k);
-      if (el) el.className = 'toggle' + (prefs[k] ? ' on' : '');
+      if (el) {
+        if (prefs[k]) el.classList.add('on'); else el.classList.remove('on');
+      }
     });
     scale();
     clock();
@@ -343,9 +356,23 @@
 
   /* Pages */
   function focusFirst() {
-    var el = document.querySelector('#page-' + state.page + ' button, #page-' + state.page + ' input') ||
+    var guide = $('guide-overlay');
+    if (guide && !guide.hidden) {
+      var g = $('guide-close'); if (g) { g.focus(); return; }
+    }
+    var search = $('search-overlay');
+    if (search && !search.hidden) {
+      var s = $('global-search'); if (s) { s.focus(); return; }
+    }
+    var pin = $('pin-overlay');
+    if (pin && !pin.hidden) {
+      var p = document.querySelector('#pin-pad button'); if (p) { p.focus(); return; }
+    }
+    var el = document.querySelector('#page-' + state.page + ' .launcher-tile, #page-' + state.page + ' .quick-chip, #page-' + state.page + ' .app-card, #page-' + state.page + ' .setting-row, #page-' + state.page + ' button, #page-' + state.page + ' input') ||
              document.querySelector('.nav-item');
-    if (el) el.focus();
+    if (el) {
+      try { el.focus(); } catch (e) {}
+    }
   }
   function goPage(page, filter) {
     hideOverlays(true);
@@ -737,14 +764,107 @@
     if (first) first.focus();
   }
 
+  /* Pacotes comuns de Configurações em TV Box / Android TV */
+  var SETTINGS_TARGETS = [
+    { pkg: 'com.android.tv.settings', act: '' },
+    { pkg: 'com.android.settings', act: '' },
+    { pkg: 'com.android.settings', act: 'com.android.settings.Settings' },
+    { pkg: 'com.mitv.settings', act: '' },
+    { pkg: 'com.droidlogic.appsettings', act: '' },
+    { pkg: 'com.droidlogic.tv.settings', act: '' },
+    { pkg: 'com.amlogic.tv.settings', act: '' },
+    { pkg: 'com.mx.tvsettings', act: '' },
+    { pkg: 'com.android.tv.settings', act: 'com.android.tv.settings.MainSettings' }
+  ];
+
+  var SYSTEM_SHORTCUTS = {
+    wifi: [
+      { pkg: 'com.android.tv.settings', act: 'com.android.tv.settings.connectivity.NetworkActivity' },
+      { pkg: 'com.android.settings', act: 'com.android.settings.wifi.WifiPickerActivity' },
+      { pkg: 'com.android.settings', act: 'com.android.settings.Settings$WifiSettingsActivity' },
+      { pkg: 'com.android.settings', act: '' }
+    ],
+    display: [
+      { pkg: 'com.android.tv.settings', act: 'com.android.tv.settings.device.display.DisplayActivity' },
+      { pkg: 'com.android.settings', act: 'com.android.settings.DisplaySettings' },
+      { pkg: 'com.android.settings', act: '' }
+    ],
+    apps: [
+      { pkg: 'com.android.tv.settings', act: 'com.android.tv.settings.device.apps.AppsActivity' },
+      { pkg: 'com.android.settings', act: 'com.android.settings.applications.ManageApplications' },
+      { pkg: 'com.android.settings', act: '' }
+    ],
+    sound: [
+      { pkg: 'com.android.tv.settings', act: 'com.android.tv.settings.device.sound.SoundActivity' },
+      { pkg: 'com.android.settings', act: 'com.android.settings.SoundSettings' },
+      { pkg: 'com.android.settings', act: '' }
+    ],
+    storage: [
+      { pkg: 'com.android.tv.settings', act: 'com.android.tv.settings.device.StorageActivity' },
+      { pkg: 'com.android.settings', act: 'com.android.settings.Settings$StorageSettingsActivity' },
+      { pkg: 'com.android.settings', act: '' }
+    ],
+    about: [
+      { pkg: 'com.android.tv.settings', act: 'com.android.tv.settings.about.AboutActivity' },
+      { pkg: 'com.android.settings', act: 'com.android.settings.DeviceInfoSettings' },
+      { pkg: 'com.android.settings', act: '' }
+    ]
+  };
+
+  function tryLaunchTargets(list) {
+    if (state.demo) {
+      toast('Disponível apenas na TV Box.');
+      return false;
+    }
+    if (!find('launch')) {
+      toast('Ponte Android não encontrada. Abra pelo app NOVA TV.');
+      return false;
+    }
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      try {
+        var r;
+        try { r = call('launch', [t.pkg, t.act || '']); }
+        catch (e1) { r = call('launch', [t.pkg]); }
+        if (r !== false && r !== 'false') return true;
+      } catch (e) {
+        log('sys-launch', t.pkg + ' ' + (e && e.message || e));
+      }
+    }
+    return false;
+  }
+
+  function openAndroidSettings() {
+    var ok = tryLaunchTargets(SETTINGS_TARGETS);
+    if (!ok) toast('Não foi possível abrir as configurações da TV Box.');
+    return ok;
+  }
+
+  function openSystemShortcut(kind) {
+    var list = SYSTEM_SHORTCUTS[kind] || SETTINGS_TARGETS;
+    var ok = tryLaunchTargets(list);
+    if (!ok) {
+      /* fallback: abre settings gerais */
+      ok = openAndroidSettings();
+    }
+    return ok;
+  }
+
   function action(name) {
     if (name === 'android-settings') {
-      var ok = false;
-      if (!state.demo) {
-        try { ok = call('launch', ['com.android.settings', '']) !== false; }
-        catch (e) { log('settings', e); }
-      }
-      if (!ok) toast(state.demo ? 'Disponível apenas na TV Box.' : 'Não foi possível abrir as configurações.');
+      openAndroidSettings();
+    } else if (name === 'sys-wifi') {
+      openSystemShortcut('wifi');
+    } else if (name === 'sys-display') {
+      openSystemShortcut('display');
+    } else if (name === 'sys-apps') {
+      openSystemShortcut('apps');
+    } else if (name === 'sys-sound') {
+      openSystemShortcut('sound');
+    } else if (name === 'sys-storage') {
+      openSystemShortcut('storage');
+    } else if (name === 'sys-about') {
+      openSystemShortcut('about');
     } else if (name === 'refresh') {
       state.tries = 0;
       loadApps();
@@ -762,32 +882,60 @@
     }
   }
 
+  function isVisible(el) {
+    if (!el || el.disabled) return false;
+    if (el.getAttribute('hidden') != null) return false;
+    var r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    var st = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    if (st && (st.visibility === 'hidden' || st.display === 'none')) return false;
+    return true;
+  }
+
   function moveFocus(dir) {
-    var scopeSel = '#page-' + state.page + ' button, #page-' + state.page + ' input, .nav-item, .icon-btn, .quick-chip';
-    if (!$('search-overlay').hidden) scopeSel = '#search-overlay button, #search-overlay input';
-    if (!$('pin-overlay').hidden) scopeSel = '#pin-overlay button';
-    if (!$('guide-overlay').hidden) scopeSel = '#guide-overlay button';
+    var guide = $('guide-overlay');
+    var search = $('search-overlay');
+    var pin = $('pin-overlay');
+    var scopeSel;
+
+    if (guide && !guide.hidden) scopeSel = '#guide-overlay button';
+    else if (pin && !pin.hidden) scopeSel = '#pin-overlay button';
+    else if (search && !search.hidden) scopeSel = '#search-overlay button, #search-overlay input';
+    else {
+      scopeSel = '#page-' + state.page + ' button:not([disabled]), #page-' + state.page + ' input, ' +
+                 '.bottom-nav .nav-item, .topbar .icon-btn, .quick-chip, .seg-btn, .swatch';
+    }
+
     var scope = document.querySelectorAll(scopeSel);
-    var items = Array.prototype.slice.call(scope).filter(function (e) {
-      return e.offsetWidth > 0 && e.offsetHeight > 0 && !e.disabled;
-    });
+    var items = Array.prototype.slice.call(scope).filter(isVisible);
+    if (!items.length) return;
+
     var cur = document.activeElement;
-    if (!cur || items.indexOf(cur) < 0) { if (items[0]) items[0].focus(); return; }
+    if (!cur || items.indexOf(cur) < 0) {
+      items[0].focus();
+      playFocusSound();
+      return;
+    }
+
     var a = cur.getBoundingClientRect();
     var ax = a.left + a.width / 2, ay = a.top + a.height / 2;
     var best = null, bs = Infinity;
+
     items.forEach(function (it) {
       if (it === cur) return;
       var r = it.getBoundingClientRect();
-      var dx = r.left + r.width / 2 - ax, dy = r.top + r.height / 2 - ay;
+      var dx = (r.left + r.width / 2) - ax;
+      var dy = (r.top + r.height / 2) - ay;
       var fwd = dir === 'left' ? -dx : dir === 'right' ? dx : dir === 'up' ? -dy : dy;
       var cross = (dir === 'left' || dir === 'right') ? Math.abs(dy) : Math.abs(dx);
-      if (fwd < 4) return;
-      var score = fwd + cross * 3 + (cross > fwd * 1.2 ? 2000 : 0);
+      if (fwd < 2) return;
+      var score = fwd + cross * 2.5 + (cross > fwd * 1.4 ? 1500 : 0);
       if (score < bs) { bs = score; best = it; }
     });
+
     if (best) {
       best.focus();
+      try { best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
       playFocusSound();
     }
   }
@@ -864,7 +1012,10 @@
     var key = e.key || '';
     var dir = null;
 
-    if (!state.ready && $('guide-overlay').hidden) { e.preventDefault(); return; }
+    var guideOpen = $('guide-overlay') && !$('guide-overlay').hidden;
+    var pinOpen = $('pin-overlay') && !$('pin-overlay').hidden;
+    var searchOpen = $('search-overlay') && !$('search-overlay').hidden;
+    if (!state.ready && !guideOpen) { e.preventDefault(); return; }
 
     if (key === 'ArrowLeft' || code === 21 || code === 37) dir = 'left';
     else if (key === 'ArrowRight' || code === 22 || code === 39) dir = 'right';
